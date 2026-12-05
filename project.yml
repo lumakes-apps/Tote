@@ -1,0 +1,45 @@
+name: Tote
+
+options:
+  bundleIdPrefix: com.lumakes
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+
+targets:
+  Tote:
+    type: application
+    platform: macOS
+    sources:
+      - Tote
+    info:
+      path: Tote/Info.plist
+      properties:
+        CFBundleDisplayName: Tote
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSApplicationCategoryType: public.app-category.productivity
+        LSMinimumSystemVersion: "26.0"
+        # 只住在選單列，不顯示 Dock 圖示
+        LSUIElement: true
+    entitlements:
+      path: Tote/Tote.entitlements
+      properties:
+        # 自用、不上架：不開沙盒，全域偵測拖曳與讀寫任意位置的檔案比較單純
+        com.apple.security.app-sandbox: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lumakes.tote
+        PRODUCT_NAME: Tote
+        SWIFT_VERSION: "6.0"
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+
+  ToteTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - ToteTests
+    dependencies:
+      - target: Tote

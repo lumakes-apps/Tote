@@ -1,0 +1,448 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4476F6C1D230DE398DBF720B /* DragShakeMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E062CB85EF47B1EC080958AC /* DragShakeMonitor.swift */; };
+		5248170D3403A67351EB508D /* ShelfManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 253D1772EDA3984BB09BEB51 /* ShelfManager.swift */; };
+		6AFDE16B6D5DC109EAFB423D /* ShakeDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = B611FB488E5ABD2EAA9B2020 /* ShakeDetector.swift */; };
+		7AF4428F1AF74B5C9BB30B38 /* ShelfView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F9A11A728763479E561B18 /* ShelfView.swift */; };
+		94EE97BFA75C9FCD0D8E4F33 /* AppKitBridges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC5DDC1A889EC292B785219 /* AppKitBridges.swift */; };
+		CF6A362F1183AC0824914385 /* ShakeDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28BD6FE3D7A83DF1D5A660D8 /* ShakeDetectorTests.swift */; };
+		E504BC6D4C6C47DC733C776B /* Shelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54C51F9350259ECB929FFE42 /* Shelf.swift */; };
+		E9852B6B3330687F16E29DD8 /* ToteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05382FB106EA9D19B42321C /* ToteApp.swift */; };
+		EC8A24DBFA8D6DC44BD1CCF4 /* ShelfPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DB563285A36D1BDB863EB95 /* ShelfPanel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0769C9B1A4DED5F6812584AB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 27FA45AA38E4920895A64209 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 09BE2D8392232E07C0E6AD7C;
+			remoteInfo = Tote;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		11F9A11A728763479E561B18 /* ShelfView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfView.swift; sourceTree = "<group>"; };
+		2257DDD7DC2CF4C149D0ADB5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		253D1772EDA3984BB09BEB51 /* ShelfManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfManager.swift; sourceTree = "<group>"; };
+		28BD6FE3D7A83DF1D5A660D8 /* ShakeDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeDetectorTests.swift; sourceTree = "<group>"; };
+		385B9EDC0AFB9F3CD0932637 /* Tote.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tote.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3FC5DDC1A889EC292B785219 /* AppKitBridges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppKitBridges.swift; sourceTree = "<group>"; };
+		4DB563285A36D1BDB863EB95 /* ShelfPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfPanel.swift; sourceTree = "<group>"; };
+		54C51F9350259ECB929FFE42 /* Shelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shelf.swift; sourceTree = "<group>"; };
+		63E5C980E61E14FE62A7FE5E /* ToteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ToteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B611FB488E5ABD2EAA9B2020 /* ShakeDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeDetector.swift; sourceTree = "<group>"; };
+		C0E677DFF18FEEC33464D8C6 /* Tote.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Tote.entitlements; sourceTree = "<group>"; };
+		D05382FB106EA9D19B42321C /* ToteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToteApp.swift; sourceTree = "<group>"; };
+		E062CB85EF47B1EC080958AC /* DragShakeMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragShakeMonitor.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		2553A5058781584DF92AB68E /* Shelf */ = {
+			isa = PBXGroup;
+			children = (
+				3FC5DDC1A889EC292B785219 /* AppKitBridges.swift */,
+				54C51F9350259ECB929FFE42 /* Shelf.swift */,
+				253D1772EDA3984BB09BEB51 /* ShelfManager.swift */,
+				4DB563285A36D1BDB863EB95 /* ShelfPanel.swift */,
+				11F9A11A728763479E561B18 /* ShelfView.swift */,
+			);
+			path = Shelf;
+			sourceTree = "<group>";
+		};
+		2E6C2E3B6CF6FFEDBA4C39C5 /* ToteTests */ = {
+			isa = PBXGroup;
+			children = (
+				28BD6FE3D7A83DF1D5A660D8 /* ShakeDetectorTests.swift */,
+			);
+			path = ToteTests;
+			sourceTree = "<group>";
+		};
+		2FF52181A752042C0548F3CC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				385B9EDC0AFB9F3CD0932637 /* Tote.app */,
+				63E5C980E61E14FE62A7FE5E /* ToteTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		825F230BD97877F8474734FF /* App */ = {
+			isa = PBXGroup;
+			children = (
+				D05382FB106EA9D19B42321C /* ToteApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		8C1ED37E33BE01C077CF1C08 /* Tote */ = {
+			isa = PBXGroup;
+			children = (
+				2257DDD7DC2CF4C149D0ADB5 /* Info.plist */,
+				C0E677DFF18FEEC33464D8C6 /* Tote.entitlements */,
+				825F230BD97877F8474734FF /* App */,
+				D571121758DF18B5AC443884 /* Shake */,
+				2553A5058781584DF92AB68E /* Shelf */,
+			);
+			path = Tote;
+			sourceTree = "<group>";
+		};
+		D571121758DF18B5AC443884 /* Shake */ = {
+			isa = PBXGroup;
+			children = (
+				E062CB85EF47B1EC080958AC /* DragShakeMonitor.swift */,
+				B611FB488E5ABD2EAA9B2020 /* ShakeDetector.swift */,
+			);
+			path = Shake;
+			sourceTree = "<group>";
+		};
+		FA36F92D4D328FDE4443F096 = {
+			isa = PBXGroup;
+			children = (
+				8C1ED37E33BE01C077CF1C08 /* Tote */,
+				2E6C2E3B6CF6FFEDBA4C39C5 /* ToteTests */,
+				2FF52181A752042C0548F3CC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		09BE2D8392232E07C0E6AD7C /* Tote */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C02FD8E51F9EB3414A35A1E8 /* Build configuration list for PBXNativeTarget "Tote" */;
+			buildPhases = (
+				9B334BF22478412C4DBDD4E4 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Tote;
+			packageProductDependencies = (
+			);
+			productName = Tote;
+			productReference = 385B9EDC0AFB9F3CD0932637 /* Tote.app */;
+			productType = "com.apple.product-type.application";
+		};
+		593E021EBBD35093CE7D79C7 /* ToteTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 35701174F8612D206FF6B802 /* Build configuration list for PBXNativeTarget "ToteTests" */;
+			buildPhases = (
+				B877737B7CD449B69FD360BA /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				45074168BCA9DF3203150B84 /* PBXTargetDependency */,
+			);
+			name = ToteTests;
+			packageProductDependencies = (
+			);
+			productName = ToteTests;
+			productReference = 63E5C980E61E14FE62A7FE5E /* ToteTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		27FA45AA38E4920895A64209 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					09BE2D8392232E07C0E6AD7C = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 467B45629F1A5665F6CE165B /* Build configuration list for PBXProject "Tote" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = FA36F92D4D328FDE4443F096;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2FF52181A752042C0548F3CC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				09BE2D8392232E07C0E6AD7C /* Tote */,
+				593E021EBBD35093CE7D79C7 /* ToteTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		9B334BF22478412C4DBDD4E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				94EE97BFA75C9FCD0D8E4F33 /* AppKitBridges.swift in Sources */,
+				4476F6C1D230DE398DBF720B /* DragShakeMonitor.swift in Sources */,
+				6AFDE16B6D5DC109EAFB423D /* ShakeDetector.swift in Sources */,
+				E504BC6D4C6C47DC733C776B /* Shelf.swift in Sources */,
+				5248170D3403A67351EB508D /* ShelfManager.swift in Sources */,
+				EC8A24DBFA8D6DC44BD1CCF4 /* ShelfPanel.swift in Sources */,
+				7AF4428F1AF74B5C9BB30B38 /* ShelfView.swift in Sources */,
+				E9852B6B3330687F16E29DD8 /* ToteApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B877737B7CD449B69FD360BA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CF6A362F1183AC0824914385 /* ShakeDetectorTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		45074168BCA9DF3203150B84 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 09BE2D8392232E07C0E6AD7C /* Tote */;
+			targetProxy = 0769C9B1A4DED5F6812584AB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A0F54F54DF7AC4067895AAEA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lumakes.ToteTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tote.app/Contents/MacOS/Tote";
+			};
+			name = Release;
+		};
+		A5758A09C022422F674C1FAF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Tote/Tote.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Tote/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lumakes.tote;
+				PRODUCT_NAME = Tote;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		AF4F118F642ADC1B4472AA55 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lumakes.ToteTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tote.app/Contents/MacOS/Tote";
+			};
+			name = Debug;
+		};
+		C3B3BFD3EA5F9A2A6F7D930B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D6753C2AC74166EDA14A3742 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		FAF21F938F165084D814A361 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Tote/Tote.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Tote/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lumakes.tote;
+				PRODUCT_NAME = Tote;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		35701174F8612D206FF6B802 /* Build configuration list for PBXNativeTarget "ToteTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AF4F118F642ADC1B4472AA55 /* Debug */,
+				A0F54F54DF7AC4067895AAEA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		467B45629F1A5665F6CE165B /* Build configuration list for PBXProject "Tote" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C3B3BFD3EA5F9A2A6F7D930B /* Debug */,
+				D6753C2AC74166EDA14A3742 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C02FD8E51F9EB3414A35A1E8 /* Build configuration list for PBXNativeTarget "Tote" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5758A09C022422F674C1FAF /* Debug */,
+				FAF21F938F165084D814A361 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 27FA45AA38E4920895A64209 /* Project object */;
+}
