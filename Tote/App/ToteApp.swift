@@ -49,7 +49,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @discardableResult
     func cleanInbox() -> Int {
         let days = UserDefaults.standard.integer(forKey: Preferences.inboxRetentionDays)
-        let inUse = shelves.controllers.flatMap { $0.shelf.items.map(\.url) }
+        // 還在暫存框裡、或還在「最近關閉」裡的檔案都不刪
+        let inUse = shelves.controllers.flatMap { $0.shelf.items.map(\.url) } + shelves.history.referencedURLs
         return Inbox.cleanUp(olderThan: days, keeping: inUse)
     }
 

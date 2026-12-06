@@ -82,7 +82,7 @@ struct ConvertImageAction: ToteAction {
     }
 }
 
-private extension CGImage {
+extension CGImage {
     var hasAlpha: Bool {
         switch alphaInfo {
         case .none, .noneSkipFirst, .noneSkipLast: false

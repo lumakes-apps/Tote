@@ -6,6 +6,7 @@ import Observation
 @Observable
 final class ShelfManager {
     private(set) var controllers: [ShelfPanelController] = []
+    let history = ShelfHistory()
 
     /// 目前從暫存框拖出去的項目，用來分辨「移到另一個框」和「拖到外面」
     @ObservationIgnored private var activeDrag: (shelf: Shelf, itemIDs: Set<UUID>)?
@@ -28,15 +29,31 @@ final class ShelfManager {
         guard let index = controllers.firstIndex(where: { $0.shelf === shelf }) else { return }
         // 框關掉了，還在跑的動作也沒有地方放結果，一起取消
         shelf.jobs.forEach { $0.cancel() }
+        history.record(shelf.items.map(\.url))
         controllers.remove(at: index).close()
     }
 
     func closeAll() {
         controllers.forEach { controller in
             controller.shelf.jobs.forEach { $0.cancel() }
+            history.record(controller.shelf.items.map(\.url))
             controller.close()
         }
         controllers.removeAll()
+    }
+
+    /// 重新打開最近關閉的暫存框。檔案都不在了就不開。
+    @discardableResult
+    func reopen(_ id: UUID, at point: NSPoint) -> Bool {
+        let urls = history.take(id)
+        guard !urls.isEmpty else { return false }
+        let number = (controllers.map(\.shelf.number).max() ?? 0) + 1
+        let shelf = Shelf(number: number)
+        shelf.items = urls.map { ShelfItem(url: $0) }
+        let controller = ShelfPanelController(shelf: shelf, manager: self)
+        controllers.append(controller)
+        controller.show(near: point)
+        return true
     }
 
     /// 有東西放進 `target`。回傳是否接受。

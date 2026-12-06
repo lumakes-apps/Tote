@@ -162,8 +162,14 @@ enum ActionSettingsStore {
 // MARK: - 註冊表
 
 enum ActionRegistry {
-    static let all: [any ToteAction] = [
+    /// 內建插件加上 Scripts 資料夾裡的腳本（每次讀取，新增腳本不用重開）
+    static var all: [any ToteAction] {
+        builtin + ScriptLibrary.load()
+    }
+
+    static let builtin: [any ToteAction] = [
         ConvertImageAction(),
+        CompressImageAction(),
         UpscaleImageAction(),
         RemoveBackgroundAction(),
         RecognizeTextAction(),

@@ -22,18 +22,49 @@ struct ActionSidebarRow: View {
 
 struct ActionsOverview: View {
     let open: (String) -> Void
+    /// 腳本資料夾變動後重新讀取
+    @State private var reload = 0
 
     var body: some View {
+        let actions = ActionRegistry.all
         Form {
             Section {
-                ForEach(ActionRegistry.all, id: \.id) { action in
+                ForEach(actions.filter { !($0 is ScriptAction) }, id: \.id) { action in
                     ActionOverviewRow(action: action, open: { open(action.id) })
                 }
+            } header: {
+                Text("內建")
             } footer: {
-                Text("關掉的動作不會出現在暫存框的右鍵選單。")
+                Text("關掉的動作不會出現在暫存框的右鍵選單和動作列。")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                ForEach(actions.filter { $0 is ScriptAction }, id: \.id) { action in
+                    ActionOverviewRow(action: action, open: { open(action.id) })
+                }
+                HStack {
+                    Button("打開腳本資料夾") {
+                        try? FileManager.default.createDirectory(at: ScriptLibrary.folder, withIntermediateDirectories: true)
+                        NSWorkspace.shared.open(ScriptLibrary.folder)
+                    }
+                    Button("加入範例腳本") {
+                        if let url = try? ScriptLibrary.installExample() {
+                            NSWorkspace.shared.activateFileViewerSelecting([url])
+                        }
+                        reload += 1
+                    }
+                    Spacer()
+                    Button("重新讀取") { reload += 1 }
+                }
+            } header: {
+                Text("自訂腳本")
+            } footer: {
+                Text("把 shell 腳本放進腳本資料夾就會變成動作：選取的檔案以參數傳入，寫進 $TOTE_OUTPUT_DIR 的檔案會放回暫存框。腳本開頭可以用「# @tote.name 名稱」「# @tote.icon 圖示」「# @tote.types public.image」描述自己，範例腳本裡有完整說明。")
                     .foregroundStyle(.secondary)
             }
         }
+        .id(reload)
         .formStyle(.grouped)
         .navigationTitle("動作")
     }

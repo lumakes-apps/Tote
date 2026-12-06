@@ -157,51 +157,14 @@ enum UpscaleError: LocalizedError {
 enum UpscaylProcess {
     /// 執行並解析進度（輸出裡的「12.50%」）。取消時終止程序並丟出 CancellationError。
     static func run(_ binary: URL, arguments: [String], progress: @escaping @Sendable (Double) -> Void) async throws {
-        let box = ProcessBox()
-        let process = box.process
-        process.executableURL = binary
-        process.arguments = arguments
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = pipe
-        let log = OutputLog()
-        pipe.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            guard !data.isEmpty else { return }
-            // 進度用 \r 覆寫同一行，所以 \r 和 \n 都當分隔
-            for line in String(decoding: data, as: UTF8.self).split(whereSeparator: { $0 == "\r" || $0 == "\n" }) {
-                if let percent = parsePercent(line) { progress(percent / 100) }
-                log.append(String(line))
-            }
-        }
-
         do {
-            try await withTaskCancellationHandler {
-                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                    process.terminationHandler = { finished in
-                        pipe.fileHandleForReading.readabilityHandler = nil
-                        if finished.terminationReason == .exit, finished.terminationStatus == 0 {
-                            continuation.resume()
-                        } else {
-                            continuation.resume(throwing: UpscaleError.failed(
-                                URL(fileURLWithPath: arguments.first(where: { $0.hasPrefix("/") }) ?? ""),
-                                log: log.tail))
-                        }
-                    }
-                    do {
-                        try box.start()
-                    } catch {
-                        continuation.resume(throwing: error)
-                    }
-                }
-            } onCancel: {
-                box.terminate()
+            try await ChildProcess.run(binary, arguments: arguments) { line in
+                if let percent = parsePercent(line) { progress(percent / 100) }
             }
-        } catch {
-            if Task.isCancelled { throw CancellationError() }
-            throw error
+        } catch let ChildProcess.Failure.exited(_, log) {
+            let input = arguments.firstIndex(of: "-i").map { URL(fileURLWithPath: arguments[$0 + 1]) }
+            throw UpscaleError.failed(input ?? binary, log: log)
         }
-        try Task.checkCancellation()
     }
 
     /// 「12.50%」或「100.00」→ 12.5、100；其他行回傳 nil
@@ -212,45 +175,5 @@ enum UpscaylProcess {
               (0...100).contains(value)
         else { return nil }
         return value
-    }
-}
-
-/// Process 不是 Sendable；包起來讓取消的回呼能安全地終止它，也避開「還沒啟動就被取消」的情況
-private final class ProcessBox: @unchecked Sendable {
-    let process = Process()
-    private let lock = NSLock()
-    private var cancelled = false
-
-    func start() throws {
-        lock.lock()
-        defer { lock.unlock() }
-        if cancelled { throw CancellationError() }
-        try process.run()
-    }
-
-    func terminate() {
-        lock.lock()
-        defer { lock.unlock() }
-        cancelled = true
-        if process.isRunning { process.terminate() }
-    }
-}
-
-/// 留最後幾行輸出，失敗時放進錯誤訊息
-private final class OutputLog: @unchecked Sendable {
-    private let lock = NSLock()
-    private var lines: [String] = []
-
-    func append(_ line: String) {
-        lock.lock()
-        lines.append(line)
-        if lines.count > 12 { lines.removeFirst(lines.count - 12) }
-        lock.unlock()
-    }
-
-    var tail: String {
-        lock.lock()
-        defer { lock.unlock() }
-        return lines.joined(separator: "\n")
     }
 }
