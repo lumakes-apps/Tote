@@ -6,12 +6,14 @@ enum Preferences {
     static let shakeSensitivity = "shake.sensitivity"
     /// Inbox 檔案保留天數；0 表示永不自動清理
     static let inboxRetentionDays = "inbox.retentionDays"
+    static let shelfFrost = "shelf.frost"
 
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
             shakeEnabled: true,
             shakeSensitivity: ShakeSensitivity.standard.rawValue,
             inboxRetentionDays: 7,
+            shelfFrost: ShelfFrost.standard.rawValue,
         ])
     }
 
@@ -44,6 +46,30 @@ enum ShakeSensitivity: String, CaseIterable, Identifiable {
         case .sensitive: detector.swing = 22; detector.reversalsNeeded = 2; detector.window = 0.8
         case .standard: detector.swing = 30; detector.reversalsNeeded = 3; detector.window = 0.9
         case .relaxed: detector.swing = 45; detector.reversalsNeeded = 4; detector.window = 1.1
+        }
+    }
+}
+
+/// 暫存框玻璃的霧面程度：玻璃底下鋪多少視窗底色。
+/// 作用中的視窗玻璃比較透，背景花的時候字會糊，所以預設就有一定的霧面
+enum ShelfFrost: String, CaseIterable, Identifiable {
+    case clear, standard, frosted
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .clear: "通透（看得到背後，字可能比較糊）"
+        case .standard: "標準"
+        case .frosted: "霧面（字最清楚）"
+        }
+    }
+
+    var tintOpacity: Double {
+        switch self {
+        case .clear: 0.15
+        case .standard: 0.5
+        case .frosted: 0.8
         }
     }
 }

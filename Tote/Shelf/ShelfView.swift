@@ -7,6 +7,7 @@ struct ShelfView: View {
 
     @State private var appeared = false
     @State private var hovering = false
+    @AppStorage(Preferences.shelfFrost) private var frost = ShelfFrost.standard.rawValue
 
     private static let columns = 4
     private static let cellWidth: CGFloat = 76
@@ -21,7 +22,10 @@ struct ShelfView: View {
         Group {
             if shelf.isExpanded { expanded } else { collapsed }
         }
-        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        // 玻璃底下鋪一層半透明的視窗底色：作用中的視窗玻璃會比較透，背景花的時候（例如插畫桌布）
+        // 文字會糊掉；有這層打底，作用中、非作用中都維持一定的霧面程度，字一直讀得清楚
+        .glassEffect(.regular.tint(Color(nsColor: .windowBackgroundColor)
+            .opacity((ShelfFrost(rawValue: frost) ?? .standard).tintOpacity)), in: .rect(cornerRadius: 24))
         .overlay {
             if shelf.isTargeted {
                 RoundedRectangle(cornerRadius: 24).strokeBorder(.tint, lineWidth: 3)

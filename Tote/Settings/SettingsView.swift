@@ -53,6 +53,7 @@ private struct GeneralSettings: View {
     @AppStorage(Preferences.shakeEnabled) private var shakeEnabled = true
     @AppStorage(Preferences.shakeSensitivity) private var sensitivity = ShakeSensitivity.standard.rawValue
     @AppStorage(Preferences.inboxRetentionDays) private var retentionDays = 7
+    @AppStorage(Preferences.shelfFrost) private var frost = ShelfFrost.standard.rawValue
     @State private var inboxSize: Int64 = 0
     @State private var cleanResult: String?
 
@@ -60,6 +61,14 @@ private struct GeneralSettings: View {
         Form {
             Section {
                 LaunchAtLoginToggle()
+            }
+
+            Section {
+                Picker("暫存框背景", selection: $frost) {
+                    ForEach(ShelfFrost.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+            } header: {
+                Text("外觀")
             }
 
             Section {

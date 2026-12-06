@@ -38,7 +38,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 開發用：啟動時直接開一個展開的暫存框，方便截圖檢查畫面
         // 用法：open Tote.app --args -ToteDebugShelf '("/path/a.png", "/path/b.pdf")'
         if let paths = UserDefaults.standard.stringArray(forKey: "ToteDebugShelf") {
-            shelves.openShelf(with: paths.map { URL(fileURLWithPath: $0) }, at: NSPoint(x: 400, y: 900), expanded: true)
+            let shelf = shelves.openShelf(with: paths.map { URL(fileURLWithPath: $0) }, at: NSPoint(x: 400, y: 900), expanded: true)
+            // -ToteDebugKey YES：開成作用中的視窗
+            if UserDefaults.standard.bool(forKey: "ToteDebugKey") {
+                shelves.controllers.first { $0.shelf === shelf }?.focus()
+            }
         }
         #endif
 

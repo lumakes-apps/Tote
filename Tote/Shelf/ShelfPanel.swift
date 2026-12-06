@@ -196,6 +196,12 @@ final class ShelfPanelController {
         panel.orderOut(nil)
     }
 
+    /// 讓暫存框成為作用中的視窗（開發時截圖比較作用中／非作用中的外觀用）
+    func focus() {
+        NSApp.activate()
+        panel.makeKeyAndOrderFront(nil)
+    }
+
     private func escape() {
         if !shelf.selection.isEmpty {
             shelf.selection = []
