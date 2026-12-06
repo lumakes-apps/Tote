@@ -11,7 +11,7 @@ struct SendFilesAction: ToteAction {
     let id = "share.send"
     let name = "傳送檔案"
     let shortName = "傳送"
-    let summary = "用 AirDrop、Blip、LocalSend，或 macOS 的分享選單把檔案傳出去。"
+    let summary = "用 AirDrop、Blip、LocalSend、macOS 的分享選單，或上傳到雲端（R2、S3）取得連結。"
     let icon = "export"
     let acceptedTypes: [UTType] = [.item]
     var group: ActionGroup { .share }
@@ -25,21 +25,33 @@ struct SendFilesAction: ToteAction {
         var fallbackApp: String?
         /// 第三方 App 的名稱（狀態說明用）
         var appName: String?
+        /// 上傳到雲端（R2、S3）時是哪一組設定
+        var cloudProfile: CloudProfile?
     }
 
-    static let services: [Service] = [
+    private static let appServices: [Service] = [
         Service(id: "airdrop", title: "AirDrop", serviceName: NSSharingService.Name.sendViaAirDrop.rawValue),
         Service(id: "blip", title: "Blip", serviceName: "net.blip.macos.share", appName: "Blip"),
         Service(id: "localsend", title: "LocalSend", serviceName: "org.localsend.localsendApp.ShareExtension",
                 fallbackApp: "org.localsend.localsendApp", appName: "LocalSend"),
-        Service(id: "other", title: "其他…"),
     ]
+
+    private static let otherService = Service(id: "other", title: "其他…")
+
+    /// 所有傳送方式：App、每組雲端設定（「上傳到〇〇」）、最後是 macOS 的分享選單
+    static var services: [Service] {
+        let cloud = CloudProfileStore.load().map {
+            Service(id: "cloud.\($0.id.uuidString)", title: "上傳到 \($0.name)", cloudProfile: $0)
+        }
+        return appServices + cloud + [otherService]
+    }
 
     static let askEveryTime = "ask"
 
     // MARK: 可不可以用
 
     private static func sharingServiceExists(_ service: Service) -> Bool {
+        if let profile = service.cloudProfile { return profile.isReady }
         guard let name = service.serviceName else { return true }
         return NSSharingService(named: .init(name)) != nil
     }
@@ -73,13 +85,31 @@ struct SendFilesAction: ToteAction {
             let available = Self.isAvailable(service)
             return ActionSetting(key: Self.toggleKey(service), title: service.title, kind: .toggle,
                                  defaultValue: .bool(true), section: "傳送方式",
-                                 note: available ? nil : "沒有安裝 \(service.appName ?? service.title)",
+                                 note: available ? nil : Self.unavailableNote(service),
                                  isDisabled: !available)
         }
         let choices = [ActionChoice(id: Self.askEveryTime, title: "每次選擇")]
             + Self.services.filter(Self.isAvailable).map { ActionChoice(id: $0.id, title: $0.title) }
-        return toggles + [ActionSetting(key: "defaultService", title: "點一下直接用", kind: .picker(choices),
-                                        defaultValue: .string(Self.askEveryTime), section: "預設")]
+        var settings = toggles + [ActionSetting(key: "defaultService", title: "點一下直接用", kind: .picker(choices),
+                                                defaultValue: .string(Self.askEveryTime), section: "預設")]
+        if !CloudProfileStore.load().isEmpty {
+            settings += [
+                ActionSetting(key: "cloudMultiple", title: "多個檔案",
+                              kind: .picker(CloudUpload.Multiple.allCases.map { ActionChoice(id: $0.rawValue, title: $0.title) }),
+                              defaultValue: .string(CloudUpload.Multiple.separate.rawValue), section: "上傳到雲端"),
+                ActionSetting(key: "cloudFormat", title: "連結格式",
+                              kind: .picker(CloudUpload.Format.allCases.map { ActionChoice(id: $0.rawValue, title: $0.title) }),
+                              defaultValue: .string(CloudUpload.Format.lines.rawValue), section: "上傳到雲端"),
+            ]
+        }
+        return settings
+    }
+
+    private static func unavailableNote(_ service: Service) -> String {
+        if let profile = service.cloudProfile {
+            return profile.isComplete ? "還沒填密鑰，到「雲端上傳」設定" : "設定還沒填完整，到「雲端上傳」設定"
+        }
+        return "沒有安裝 \(service.appName ?? service.title)"
     }
 
     var isAvailable: Bool { !Self.enabledServices().isEmpty }
@@ -109,6 +139,15 @@ struct SendFilesAction: ToteAction {
         let enabled = Self.enabledServices()
         guard let service = choice.flatMap({ c in enabled.first { $0.id == c.id } }) ?? defaultService(among: enabled)
         else { throw ActionError.message("沒有可用的傳送方式。") }
+
+        if let profile = service.cloudProfile {
+            let options = ActionSettingsStore.options(for: self)
+            return try await CloudUpload.run(
+                inputs, profile: profile,
+                multiple: CloudUpload.Multiple(rawValue: options.string("cloudMultiple") ?? "") ?? .separate,
+                format: CloudUpload.Format(rawValue: options.string("cloudFormat") ?? "") ?? .lines,
+                context: context)
+        }
 
         let usesExtension = Self.sharingServiceExists(service)
         try await MainActor.run {

@@ -11,6 +11,7 @@ struct SettingsView: View {
         case general
         case actions
         case tools
+        case cloud
         case action(String)
     }
 
@@ -29,6 +30,7 @@ struct SettingsView: View {
                 SidebarLabel("外部工具", icon: "wrench")
                     .badge(ExternalTools.all.filter { !$0.isInstalled }.count)
                     .tag(Page.tools)
+                SidebarLabel("雲端上傳", icon: "cloud-arrow-up").tag(Page.cloud)
                 Section("插件") {
                     let actions = ActionRegistry.all
                     ForEach(actions, id: \.id) { action in
@@ -49,6 +51,8 @@ struct SettingsView: View {
                 ActionsOverview(open: { router.page = .action($0) })
             case .tools:
                 ToolsSettings()
+            case .cloud:
+                CloudSettings()
             case .action(let id):
                 if let action = ActionRegistry.all.first(where: { $0.id == id }) {
                     ActionSettingsPage(action: action).id(id)
