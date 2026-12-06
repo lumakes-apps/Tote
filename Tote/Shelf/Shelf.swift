@@ -23,6 +23,20 @@ final class Shelf: Identifiable {
     var pending = 0
     /// 正在執行的動作（顯示進度、可以取消）
     var jobs: [ShelfJob] = []
+    /// 短暫顯示的提示（例如「已複製 120 字」）
+    private(set) var notice: String?
+    @ObservationIgnored private var noticeToken = UUID()
+
+    func show(notice text: String) {
+        notice = text
+        let token = UUID()
+        noticeToken = token
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(2.5))
+            guard let self, self.noticeToken == token else { return }
+            self.notice = nil
+        }
+    }
 
     /// 空白鍵要預覽的檔案：有選取就預覽選取的，沒有就全部
     var previewURLs: [URL] {

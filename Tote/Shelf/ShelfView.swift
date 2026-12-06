@@ -86,6 +86,8 @@ struct ShelfView: View {
         .overlay(alignment: .bottom) {
             if let job = shelf.jobs.first {
                 CompactJobView(job: job, more: shelf.jobs.count - 1).offset(y: 10)
+            } else if let notice = shelf.notice {
+                NoticeView(text: notice).offset(y: 10)
             }
         }
         .overlay(alignment: .topLeading) {
@@ -128,6 +130,9 @@ struct ShelfView: View {
             .buttonStyle(.borderless)
 
             ForEach(shelf.jobs) { JobRow(job: $0) }
+            if let notice = shelf.notice {
+                NoticeView(text: notice).frame(maxWidth: .infinity)
+            }
 
             ScrollView {
                 LazyVGrid(
@@ -322,5 +327,19 @@ private struct CancelJobButton: View {
         }
         .buttonStyle(.plain)
         .help("取消")
+    }
+}
+
+/// 動作完成的短暫提示
+private struct NoticeView: View {
+    let text: String
+
+    var body: some View {
+        Label(text, systemImage: "checkmark.circle.fill")
+            .font(.caption)
+            .lineLimit(1)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(.regularMaterial, in: .capsule)
+            .transition(.opacity.combined(with: .scale(scale: 0.9)))
     }
 }

@@ -27,6 +27,10 @@ protocol ToteAction: Sendable {
     /// 執行前讓使用者挑的選項（例如目標格式），選單上顯示成子選單。空陣列表示直接執行。
     func choices(for inputs: [URL]) -> [ActionChoice]
 
+    /// 這些檔案能不能用這個動作。預設是「全部都屬於 acceptedTypes」；
+    /// 有額外條件的插件（例如合併至少要兩個檔案）可以自己實作
+    func accepts(_ urls: [URL]) -> Bool
+
     /// 在背景執行，回傳產生的新檔案。要定期檢查取消（`Task.checkCancellation()`），
     /// 並用 `context.report` 回報進度
     func run(_ inputs: [URL], choice: ActionChoice?, context: ActionContext) async throws -> [URL]
@@ -37,6 +41,8 @@ struct ActionContext: Sendable {
     var options: ActionOptions
     /// 0...1 的整體進度
     var report: @Sendable (Double) -> Void = { _ in }
+    /// 在暫存框上短暫顯示一句話（例如「已複製 120 字」），給不產生檔案的動作用
+    var notify: @Sendable (String) -> Void = { _ in }
 
     /// 一次處理多個檔案時，換算成整體進度：第 `index` 個檔案做到 `fraction`
     func report(file index: Int, of count: Int, fraction: Double) {
@@ -52,8 +58,12 @@ extension ToteAction {
     var statusMessage: String? { nil }
     func choices(for inputs: [URL]) -> [ActionChoice] { [] }
 
-    /// 所有檔案都屬於宣告的類型才適用
     func accepts(_ urls: [URL]) -> Bool {
+        allConform(urls)
+    }
+
+    /// 所有檔案都屬於宣告的類型
+    func allConform(_ urls: [URL]) -> Bool {
         !urls.isEmpty && urls.allSatisfy { url in
             guard let type = url.contentType else { return false }
             return acceptedTypes.contains { type.conforms(to: $0) }
@@ -147,6 +157,8 @@ enum ActionRegistry {
     static let all: [any ToteAction] = [
         ConvertImageAction(),
         UpscaleImageAction(),
+        RemoveBackgroundAction(),
+        RecognizeTextAction(),
     ]
 
     /// 對這些檔案全部適用、而且沒被關掉的動作
@@ -157,10 +169,12 @@ enum ActionRegistry {
 
 enum ActionError: LocalizedError {
     case failed(URL)
+    case message(String)
 
     var errorDescription: String? {
         switch self {
         case .failed(let url): "無法處理「\(url.lastPathComponent)」"
+        case .message(let text): text
         }
     }
 }

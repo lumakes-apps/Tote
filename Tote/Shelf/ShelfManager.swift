@@ -86,9 +86,11 @@ final class ShelfManager {
         let inputs = shelf.items.filter { itemIDs.contains($0.id) }.map(\.url)
         guard !inputs.isEmpty else { return }
         let job = ShelfJob(title: choice.map { "\(action.name)：\($0.title)" } ?? action.name, icon: action.icon)
-        let context = ActionContext(options: ActionSettingsStore.options(for: action)) { fraction in
-            Task { @MainActor in job.fraction = fraction }
-        }
+        let context = ActionContext(
+            options: ActionSettingsStore.options(for: action),
+            report: { fraction in Task { @MainActor in job.fraction = fraction } },
+            notify: { [weak shelf] text in Task { @MainActor in shelf?.show(notice: text) } }
+        )
         shelf.jobs.append(job)
         job.task = Task {
             defer { shelf.jobs.removeAll { $0 === job } }
