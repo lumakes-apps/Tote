@@ -10,7 +10,7 @@ struct UpscaleImageAction: ToteAction {
     let name = "放大圖片"
     let shortName = "放大"
     let summary = "用 Upscayl 的 AI 模型放大圖片，產生新檔案，原檔不動。"
-    let icon = "arrow.up.left.and.arrow.down.right"
+    let icon = "tote-upscale"
     let acceptedTypes: [UTType] = [.image]
 
     // MARK: 找到 Upscayl

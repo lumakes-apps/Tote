@@ -8,7 +8,7 @@ struct MergePDFAction: ToteAction {
     let name = "合併成 PDF"
     let shortName = "合併 PDF"
     let summary = "把 PDF 和圖片依暫存框裡的順序合併成一份 PDF，每張圖片一頁。"
-    let icon = "doc.on.doc"
+    let icon = "file-pdf"
     let acceptedTypes: [UTType] = [.pdf, .image]
 
     /// 只有一份 PDF 沒什麼好合併；至少兩個檔案，或裡面有圖片要轉
@@ -74,7 +74,7 @@ struct PDFToImagesAction: ToteAction {
     let name = "PDF 轉圖片"
     let shortName = "轉圖片"
     let summary = "把 PDF 的每一頁轉成一張圖片。"
-    let icon = "photo.on.rectangle"
+    let icon = "file-image"
     let acceptedTypes: [UTType] = [.pdf]
 
     func choices(for inputs: [URL]) -> [ActionChoice] {

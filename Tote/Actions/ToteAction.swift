@@ -16,7 +16,7 @@ protocol ToteAction: Sendable {
     var shortName: String { get }
     /// 設定頁上的一句話說明
     var summary: String { get }
-    /// SF Symbol 名稱
+    /// 圖示名稱：Phosphor 的檔名（見 ToteIcon），或系統圖示名稱
     var icon: String { get }
     var acceptedTypes: [UTType] { get }
     var settings: [ActionSetting] { get }

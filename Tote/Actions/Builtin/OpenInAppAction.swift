@@ -23,7 +23,7 @@ struct OpenInAppAction: ToteAction {
     static let shottr = OpenInAppAction(
         id: "edit.shottr", name: "用 Shottr 編輯", shortName: "Shottr",
         summary: "在 Shottr 裡標註、打馬賽克、加文字。Shottr 開不了的格式（HEIC 等）會先轉成 PNG 副本。",
-        icon: "pencil.and.scribble", bundleID: "cc.ffitch.shottr", appName: "Shottr",
+        icon: "pencil-simple-line", bundleID: "cc.ffitch.shottr", appName: "Shottr",
         nativeTypes: [.png, .jpeg, .gif], convertibleTypes: [.image])
 
     private var appURL: URL? {

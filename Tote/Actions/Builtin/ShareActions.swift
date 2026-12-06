@@ -24,17 +24,17 @@ struct ShareAction: ToteAction {
     static let airDrop = ShareAction(
         id: "share.airdrop", name: "AirDrop",
         summary: "用 AirDrop 傳給附近的 iPhone、iPad、Mac。",
-        icon: "dot.radiowaves.up.forward", serviceName: NSSharingService.Name.sendViaAirDrop.rawValue)
+        icon: "broadcast", serviceName: NSSharingService.Name.sendViaAirDrop.rawValue)
 
     static let blip = ShareAction(
         id: "share.blip", name: "用 Blip 傳送",
         summary: "交給 Blip 傳到你的其他裝置或朋友那裡，不限距離。",
-        icon: "paperplane", serviceName: "net.blip.macos.share", appName: "Blip")
+        icon: "paper-plane-tilt", serviceName: "net.blip.macos.share", appName: "Blip")
 
     static let localSend = ShareAction(
         id: "share.localsend", name: "用 LocalSend 傳送",
         summary: "交給 LocalSend，透過區域網路傳到任何平台的裝置。",
-        icon: "wifi", serviceName: "org.localsend.localsendApp.ShareExtension",
+        icon: "wifi-high", serviceName: "org.localsend.localsendApp.ShareExtension",
         fallbackApp: "org.localsend.localsendApp", appName: "LocalSend")
 
     // MARK: 可不可以用

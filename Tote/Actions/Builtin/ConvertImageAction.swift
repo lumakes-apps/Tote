@@ -10,7 +10,7 @@ struct ConvertImageAction: ToteAction {
     let name = "轉換格式"
     let shortName = "轉格式"
     let summary = "把圖片轉成其他格式，產生新檔案，原檔不動。"
-    let icon = "arrow.triangle.2.circlepath"
+    let icon = "swap"
     let acceptedTypes: [UTType] = [.image]
 
     private static let candidates: [(type: UTType, title: String)] = [

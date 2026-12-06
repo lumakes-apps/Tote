@@ -12,7 +12,7 @@ enum ActionMenu {
             if let previousGroup, previousGroup != action.group { menu.addItem(.separator()) }
             previousGroup = action.group
             let item = ClosureMenuItem(title: action.name) { run(action, nil) }
-            item.image = NSImage(systemSymbolName: action.icon, accessibilityDescription: nil)
+            item.image = ToteIcon.nsImage(action.icon, size: 16)
             let choices = action.choices(for: urls)
             if !choices.isEmpty {
                 // 有選項的動作：本身只是子選單的標題
@@ -48,7 +48,7 @@ extension ActionMenu {
         }
         for action in actions {
             let item = ClosureMenuItem(title: action.name) { run(action, nil) }
-            item.image = NSImage(systemSymbolName: action.icon, accessibilityDescription: nil)
+            item.image = ToteIcon.nsImage(action.icon, size: 16)
             let choices = action.choices(for: urls)
             if !choices.isEmpty {
                 item.action = nil

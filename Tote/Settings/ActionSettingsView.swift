@@ -13,7 +13,7 @@ struct ActionSidebarRow: View {
     }
 
     var body: some View {
-        SidebarLabel(action.name, systemImage: action.icon)
+        SidebarLabel(action.name, icon: action.icon)
             .opacity(enabled ? 1 : 0.45)
     }
 }
@@ -259,7 +259,7 @@ private struct ActionIcon: View {
     var size: CGFloat = 26
 
     var body: some View {
-        Image(systemName: action.icon)
+        ToteIcon.image(action.icon, size: size * 0.6, weight: .bold)
             .font(.system(size: size * 0.5, weight: .semibold))
             .foregroundStyle(Brand.ink)
             .frame(width: size, height: size)

@@ -17,7 +17,7 @@ struct CompressImageAction: ToteAction {
     let name = "壓縮圖片"
     let shortName = "壓縮"
     let summary = "縮小圖片檔案大小，用和 Squoosh 相同的壓縮工具。產生新檔案，原檔不動，並移除位置、相機等資訊。"
-    let icon = "arrow.down.right.and.arrow.up.left.circle"
+    let icon = "tote-compress"
     let acceptedTypes: [UTType] = [.image]
 
     var statusMessage: String? {

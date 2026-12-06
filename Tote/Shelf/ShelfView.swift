@@ -322,7 +322,7 @@ private struct JobRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: job.icon).foregroundStyle(.secondary)
+            ToteIcon.image(job.icon, size: 16).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
                     Text(job.title).font(.caption)
@@ -450,7 +450,7 @@ private struct ActionBar: View {
                                 }
                             }
                         } label: {
-                            ActionTile(symbol: "ellipsis", title: "更多", isDropTarget: shelf.dropTile == "more")
+                            ActionTile(symbol: "dots-three", title: "更多", isDropTarget: shelf.dropTile == "more")
                         }
                         .tileMenuStyle()
                         .help(overflow.map(\.name).joined(separator: "、"))
@@ -465,7 +465,7 @@ private struct ActionBar: View {
                                 }
                             }
                         } label: {
-                            ActionTile(symbol: "square.and.arrow.up", title: "傳送", isDropTarget: shelf.dropTile == "share")
+                            ActionTile(symbol: "export", title: "傳送", isDropTarget: shelf.dropTile == "share")
                         }
                         .tileMenuStyle()
                         .help(shares.map(\.name).joined(separator: "、"))
@@ -523,17 +523,17 @@ private struct ActionMenuEntry: View {
         if !isAvailable {
             // 缺工具：點了打開設定的「外部工具」
             Button(action: showTools) {
-                Label("\(action.name)（\(ExternalTools.unavailableReason(for: action))）", systemImage: action.icon)
+                Label { Text("\(action.name)（\(ExternalTools.unavailableReason(for: action))）") } icon: { ToteIcon.image(action.icon, size: 16) }
             }
         } else if choices.isEmpty {
-            Button { run(nil) } label: { Label(action.name, systemImage: action.icon) }
+            Button { run(nil) } label: { Label { Text(action.name) } icon: { ToteIcon.image(action.icon, size: 16) } }
         } else {
             Menu {
                 ForEach(choices) { choice in
                     Button(choice.title) { run(choice) }
                 }
             } label: {
-                Label(action.name, systemImage: action.icon)
+                Label { Text(action.name) } icon: { ToteIcon.image(action.icon, size: 16) }
             }
         }
     }
@@ -551,9 +551,9 @@ private struct ActionTile: View {
 
     var body: some View {
         VStack(spacing: 3) {
-            Image(systemName: symbol)
+            ToteIcon.image(symbol, size: 19, weight: .bold)
                 .font(.system(size: 15, weight: .medium))
-                .frame(height: 18)
+                .frame(width: 20, height: 20)
             Text(title)
                 .font(.caption2)
                 .lineLimit(1)
