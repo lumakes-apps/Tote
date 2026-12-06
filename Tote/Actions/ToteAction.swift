@@ -105,6 +105,8 @@ struct ActionSetting: Sendable {
     let title: String
     let kind: Kind
     let defaultValue: SettingValue
+    /// 設定頁上的分組標題（例如「JPEG」「PNG」）；沒給就放在「設定」
+    var section: String? = nil
 }
 
 /// 執行時交給插件的設定值（已套用預設值）

@@ -136,17 +136,22 @@ struct ActionSettingsPage: View {
                 }
             }
 
-            Section("設定") {
-                if action.settings.isEmpty {
+            if action.settings.isEmpty {
+                Section("設定") {
                     Text("這個動作沒有可以調整的設定。").foregroundStyle(.secondary)
-                } else {
-                    ForEach(action.settings, id: \.key) { setting in
-                        SettingRow(key: ActionSettingsStore.key(action, setting), setting: setting)
-                    }
-                    .id(generation)
                 }
+            } else {
+                // 依插件宣告的分組排成多個區塊（例如壓縮圖片的「輸出」「JPEG」「PNG」…）
+                ForEach(action.settingSections, id: \.title) { section in
+                    Section(section.title) {
+                        ForEach(section.settings, id: \.key) { setting in
+                            SettingRow(key: ActionSettingsStore.key(action, setting), setting: setting)
+                        }
+                    }
+                    .disabled(!enabled)
+                }
+                .id(generation)
             }
-            .disabled(!enabled)
 
             if !action.settings.isEmpty {
                 Section {
@@ -258,6 +263,20 @@ private struct ActionIcon: View {
 }
 
 extension ToteAction {
+    /// 設定依 section 分組，保持宣告的順序
+    var settingSections: [(title: String, settings: [ActionSetting])] {
+        var result: [(title: String, settings: [ActionSetting])] = []
+        for setting in settings {
+            let title = setting.section ?? "設定"
+            if let index = result.firstIndex(where: { $0.title == title }) {
+                result[index].settings.append(setting)
+            } else {
+                result.append((title, [setting]))
+            }
+        }
+        return result
+    }
+
     /// 「適用檔案」的說明，例如「影像」「PDF 文件」
     var typeDescription: String {
         if acceptedTypes.contains(.item) { return "任何檔案" }
