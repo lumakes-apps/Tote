@@ -11,9 +11,13 @@ final class ShelfManager {
     @ObservationIgnored private var activeDrag: (shelf: Shelf, itemIDs: Set<UUID>)?
     @ObservationIgnored private var activeDragLandedInShelf = false
 
-    var showsNumbers: Bool { controllers.count > 1 }
-
+    /// 搖晃或選單要一個框。已經有空框（沒東西也沒在存檔）就把它移到游標旁，不另開新的，
+    /// 避免一次搖太久跑出好幾個空框。
     func newShelf(at point: NSPoint) {
+        if let empty = controllers.first(where: { $0.shelf.items.isEmpty && $0.shelf.pending == 0 }) {
+            empty.show(near: point)
+            return
+        }
         let number = (controllers.map(\.shelf.number).max() ?? 0) + 1
         let controller = ShelfPanelController(shelf: Shelf(number: number), manager: self)
         controllers.append(controller)
@@ -30,8 +34,8 @@ final class ShelfManager {
         controllers.removeAll()
     }
 
-    /// 有檔案放進 `target`。回傳是否接受。
-    func drop(_ urls: [URL], into target: Shelf) -> Bool {
+    /// 有東西放進 `target`。回傳是否接受。
+    func receive(_ pasteboard: NSPasteboard, into target: Shelf) -> Bool {
         if let drag = activeDrag {
             // 從自己的框拖過來：移動，不新增
             guard drag.shelf !== target else { return false }
@@ -41,10 +45,25 @@ final class ShelfManager {
             activeDragLandedInShelf = true
             return true
         }
-        let existing = Set(target.items.map(\.url))
-        let added = urls.filter { $0.isFileURL && !existing.contains($0) }
-        target.items.append(contentsOf: added.map { ShelfItem(url: $0) })
-        return !added.isEmpty
+        let payload = DropPayload(pasteboard)
+        if !payload.fileURLs.isEmpty {
+            add(payload.fileURLs, to: target)
+            return true
+        }
+        guard !payload.isEmpty else { return false }
+        // 瀏覽器的圖片、網址：要等存成檔案才放進框
+        target.pending += 1
+        Task {
+            let urls = await payload.resolve()
+            target.pending -= 1
+            if urls.isEmpty { NSSound.beep() } else { add(urls, to: target) }
+        }
+        return true
+    }
+
+    private func add(_ urls: [URL], to shelf: Shelf) {
+        let existing = Set(shelf.items.map(\.url))
+        shelf.items.append(contentsOf: urls.filter { !existing.contains($0) }.map { ShelfItem(url: $0) })
     }
 
     func dragBegan(from shelf: Shelf, itemIDs: Set<UUID>) {

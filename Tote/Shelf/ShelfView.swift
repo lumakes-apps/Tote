@@ -10,35 +10,28 @@ struct ShelfView: View {
 
     private static let columns = 4
     private static let cellWidth: CGFloat = 76
+    /// ItemCell 的實際高度：上下 4 + 縮圖 56 + 間距 4 + 檔名 30
+    private static let cellHeight: CGFloat = 98
+    private static let gridSpacing: CGFloat = 8
+    /// 最多顯示兩列半，露出一點第三列，提示可以往下捲
+    private static let maxGridHeight: CGFloat = cellHeight * 2.5 + gridSpacing * 2
+    private static let edgeInset: CGFloat = 18
 
     var body: some View {
-        VStack(spacing: 4) {
-            Group {
-                if shelf.isExpanded { expanded } else { collapsed }
-            }
-            .glassEffect(.regular, in: .rect(cornerRadius: 24))
-            .overlay {
-                if shelf.isTargeted {
-                    RoundedRectangle(cornerRadius: 24).strokeBorder(.tint, lineWidth: 3)
-                }
-            }
-            .overlay(alignment: .top) {
-                if manager.showsNumbers && !shelf.isExpanded {
-                    Text("暫存 \(shelf.number)")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 7).padding(.vertical, 2)
-                        .background(.regularMaterial, in: .capsule)
-                        .offset(y: -9)
-                }
-            }
-            .scaleEffect(shelf.isTargeted ? 1.04 : 1)
-            .dropDestination(for: URL.self) { urls, _ in
-                manager.drop(urls, into: shelf)
-            } isTargeted: { shelf.isTargeted = $0 }
-
-            Grip()
+        Group {
+            if shelf.isExpanded { expanded } else { collapsed }
         }
-        .padding(12)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .overlay {
+            if shelf.isTargeted {
+                RoundedRectangle(cornerRadius: 24).strokeBorder(.tint, lineWidth: 3)
+            }
+        }
+        .overlay(alignment: .top) {
+            if !shelf.isExpanded { TitleTab(number: shelf.number).offset(y: -11) }
+        }
+        .scaleEffect(shelf.isTargeted ? 1.04 : 1)
+        .padding(14)
         .fixedSize()
         .onHover { hovering = $0 }
         .scaleEffect(appeared ? 1 : 0.85)
@@ -55,8 +48,13 @@ struct ShelfView: View {
         Group {
             if shelf.items.isEmpty {
                 VStack(spacing: 6) {
-                    Image(systemName: "tray.and.arrow.down").font(.title2)
-                    Text("放這裡").font(.callout)
+                    if shelf.pending > 0 {
+                        ProgressView().controlSize(.small)
+                        Text("存檔中…").font(.callout)
+                    } else {
+                        Image(systemName: "tray.and.arrow.down").font(.title2)
+                        Text("放這裡").font(.callout)
+                    }
                 }
                 .foregroundStyle(shelf.isTargeted ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                 .frame(width: 96, height: 96)
@@ -69,6 +67,9 @@ struct ShelfView: View {
                 StackPreview(items: Array(shelf.items.suffix(3)))
                     .frame(width: 96, height: 96)
                     .overlay(alignment: .topTrailing) { CountBadge(count: shelf.items.count) }
+                    .overlay(alignment: .bottomTrailing) {
+                        if shelf.pending > 0 { ProgressView().controlSize(.small) }
+                    }
                     .overlay {
                         DragSource(
                             urls: shelf.items.map(\.url),
@@ -82,41 +83,62 @@ struct ShelfView: View {
         }
         .padding(14)
         .overlay(alignment: .topLeading) {
-            if hovering { CloseButton { manager.close(shelf) }.offset(x: -6, y: -6) }
+            if hovering { CloseButton(isDestructive: true) { manager.close(shelf) }.offset(x: -6, y: -6) }
         }
     }
 
     // MARK: ③ 展開：格狀列表
 
     private var expanded: some View {
-        let rows = (shelf.items.count + Self.columns - 1) / Self.columns
-        let gridHeight = min(CGFloat(max(rows, 1)) * 96, 220)
-        return VStack(alignment: .leading, spacing: 8) {
+        let rows = CGFloat(max((shelf.items.count + Self.columns - 1) / Self.columns, 1))
+        let contentHeight = rows * Self.cellHeight + (rows - 1) * Self.gridSpacing
+        let scrolls = contentHeight > Self.maxGridHeight
+        return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text("暫存 \(shelf.number)").font(.headline)
-                Text("\(shelf.items.count) 個檔案").font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                Button { shelf.isExpanded = false } label: { Image(systemName: "chevron.up") }
-                    .help("收合")
-                Button { manager.close(shelf) } label: { Image(systemName: "xmark") }
-                    .help("關閉暫存框")
+                // 標題這一整條就是標題列：拖著它移動暫存框
+                HStack(spacing: 8) {
+                    Text("暫存 \(shelf.number)").font(.headline)
+                    Text("\(shelf.items.count) 個檔案").font(.caption).foregroundStyle(.secondary)
+                    if shelf.pending > 0 { ProgressView().controlSize(.small) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay { WindowDragHandle() }
+                .help("拖曳移動暫存框")
+                Button { shelf.isExpanded = false } label: {
+                    Image(systemName: "arrow.down.right.and.arrow.up.left")
+                        .frame(width: 22, height: 22)
+                }
+                .help("縮小")
+                // 紅色：關掉就不保留這個暫存框
+                Button { manager.close(shelf) } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 17))
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, .red)
+                        .frame(width: 22, height: 22)
+                }
+                .help("關閉暫存框（裡面的項目不會保留）")
             }
             .buttonStyle(.borderless)
 
             ScrollView {
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.fixed(Self.cellWidth), spacing: 8), count: Self.columns),
-                    spacing: 8
+                    spacing: Self.gridSpacing
                 ) {
                     ForEach(shelf.items) { item in
                         ItemCell(item: item, shelf: shelf, manager: manager)
                     }
                 }
             }
-            .frame(height: gridHeight)
+            .frame(height: min(contentHeight, Self.maxGridHeight))
+            .scrollDisabled(!scrolls)
+            .scrollIndicators(scrolls ? .automatic : .never)
         }
-        .padding(12)
-        .frame(width: CGFloat(Self.columns) * Self.cellWidth + CGFloat(Self.columns - 1) * 8 + 24)
+        .padding(.horizontal, Self.edgeInset)
+        .padding(.top, 14)
+        .padding(.bottom, Self.edgeInset)
+        .frame(width: CGFloat(Self.columns) * Self.cellWidth + CGFloat(Self.columns - 1) * Self.gridSpacing + Self.edgeInset * 2)
     }
 }
 
@@ -187,29 +209,34 @@ private struct CountBadge: View {
     }
 }
 
+/// 小圓形叉叉。`isDestructive` 是關掉整個暫存框（紅色）；否則只是從框裡移除項目（灰色）
 private struct CloseButton: View {
+    var isDestructive = false
     let action: () -> Void
     var body: some View {
         Button(action: action) {
             Image(systemName: "xmark")
                 .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(isDestructive ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                 .frame(width: 20, height: 20)
-                .background(.regularMaterial, in: .circle)
+                .background(isDestructive ? AnyShapeStyle(.red) : AnyShapeStyle(.regularMaterial), in: .circle)
                 .shadow(radius: 1.5, y: 1)
         }
         .buttonStyle(.plain)
     }
 }
 
-/// 框底下的灰色把手：拖著它移動整個框
-private struct Grip: View {
+/// 收合時框頂端的名牌：同時是標題列，拖著它移動整個框
+private struct TitleTab: View {
+    let number: Int
     @State private var hovering = false
     var body: some View {
-        Capsule()
-            .fill(.white.opacity(hovering ? 0.95 : 0.7))
-            .frame(width: hovering ? 50 : 38, height: 5)
-            .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1)
-            .frame(width: 72, height: 18)
+        Text("暫存 \(number)")
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 10).padding(.vertical, 3)
+            .background(.regularMaterial, in: .capsule)
+            .shadow(color: .black.opacity(hovering ? 0.25 : 0.12), radius: hovering ? 3 : 1.5, y: 1)
+            .scaleEffect(hovering ? 1.06 : 1)
             .overlay { WindowDragHandle() }
             .onHover { hovering = $0 }
             .animation(.snappy(duration: 0.15), value: hovering)

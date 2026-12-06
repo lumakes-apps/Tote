@@ -30,6 +30,50 @@ final class ShelfPanel: NSPanel {
     }
 }
 
+/// 整個暫存框的放下區。用 AppKit 接，才拿得到完整的拖曳剪貼簿
+/// （檔案承諾、圖片資料、網址），SwiftUI 的 dropDestination 只給得出 URL。
+final class ShelfDropView: NSView {
+    var onTargetChange: (Bool) -> Void = { _ in }
+    var onDrop: (NSPasteboard) -> Bool = { _ in false }
+
+    init(content: NSView) {
+        super.init(frame: .zero)
+        content.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(content)
+        NSLayoutConstraint.activate([
+            content.leadingAnchor.constraint(equalTo: leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: trailingAnchor),
+            content.topAnchor.constraint(equalTo: topAnchor),
+            content.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+        registerForDraggedTypes(Array(DropPayload.acceptedTypes))
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        guard DropPayload.canAccept(sender.draggingPasteboard) else { return [] }
+        onTargetChange(true)
+        return .copy
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        DropPayload.canAccept(sender.draggingPasteboard) ? .copy : []
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        onTargetChange(false)
+    }
+
+    override func draggingEnded(_ sender: NSDraggingInfo) {
+        onTargetChange(false)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        onDrop(sender.draggingPasteboard)
+    }
+}
+
 @MainActor
 final class ShelfPanelController {
     let shelf: Shelf
@@ -42,7 +86,10 @@ final class ShelfPanelController {
         let root = ShelfView(shelf: shelf, manager: manager) { [weak self] size in
             self?.resize(to: size)
         }
-        panel.contentView = NSHostingView(rootView: root)
+        let dropView = ShelfDropView(content: NSHostingView(rootView: root))
+        dropView.onTargetChange = { shelf.isTargeted = $0 }
+        dropView.onDrop = { [unowned manager] pasteboard in manager.receive(pasteboard, into: shelf) }
+        panel.contentView = dropView
         panel.onCancel = { [weak self] in self?.escape() }
     }
 
