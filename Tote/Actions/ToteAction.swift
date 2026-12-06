@@ -1,0 +1,134 @@
+import Foundation
+import UniformTypeIdentifiers
+
+/// 一個可以對暫存框裡的檔案執行的動作（插件）。
+///
+/// 原則：
+/// - 不動原檔，結果寫成新檔案放進 Inbox，再放回暫存框、排在原檔後面
+/// - 用 `acceptedTypes` 宣告吃哪些檔案類型，比對時照 UTType 的層級
+///   （宣告 `.image` 就涵蓋 PNG、JPEG、HEIC…），不另外維護分類表
+/// - 設定項目用宣告的方式列出，設定頁面之後依此自動產生
+protocol ToteAction: Sendable {
+    /// 穩定的識別碼，也是設定值的前綴，例如 "image.convert"
+    var id: String { get }
+    var name: String { get }
+    /// SF Symbol 名稱
+    var icon: String { get }
+    var acceptedTypes: [UTType] { get }
+    var settings: [ActionSetting] { get }
+
+    /// 執行前讓使用者挑的選項（例如目標格式），選單上顯示成子選單。空陣列表示直接執行。
+    func choices(for inputs: [URL]) -> [ActionChoice]
+
+    /// 在背景執行，回傳產生的新檔案
+    func run(_ inputs: [URL], choice: ActionChoice?, options: ActionOptions) async throws -> [URL]
+}
+
+extension ToteAction {
+    var settings: [ActionSetting] { [] }
+    func choices(for inputs: [URL]) -> [ActionChoice] { [] }
+
+    /// 所有檔案都屬於宣告的類型才適用
+    func accepts(_ urls: [URL]) -> Bool {
+        !urls.isEmpty && urls.allSatisfy { url in
+            guard let type = url.contentType else { return false }
+            return acceptedTypes.contains { type.conforms(to: $0) }
+        }
+    }
+}
+
+struct ActionChoice: Sendable, Hashable, Identifiable {
+    let id: String
+    let title: String
+}
+
+// MARK: - 設定
+
+enum SettingValue: Sendable, Hashable {
+    case bool(Bool)
+    case number(Double)
+    case string(String)
+}
+
+/// 插件宣告的一個設定項目
+struct ActionSetting: Sendable {
+    enum Kind: Sendable {
+        case toggle
+        case slider(ClosedRange<Double>, step: Double)
+        case picker([ActionChoice])
+    }
+
+    let key: String
+    let title: String
+    let kind: Kind
+    let defaultValue: SettingValue
+}
+
+/// 執行時交給插件的設定值（已套用預設值）
+struct ActionOptions: Sendable {
+    var values: [String: SettingValue] = [:]
+
+    func bool(_ key: String) -> Bool? {
+        if case .bool(let v) = values[key] { v } else { nil }
+    }
+
+    func number(_ key: String) -> Double? {
+        if case .number(let v) = values[key] { v } else { nil }
+    }
+
+    func string(_ key: String) -> String? {
+        if case .string(let v) = values[key] { v } else { nil }
+    }
+}
+
+/// 設定值存在 UserDefaults，鍵是 "action.<插件 id>.<設定 key>"
+enum ActionSettingsStore {
+    static func key(_ action: any ToteAction, _ setting: ActionSetting) -> String {
+        "action.\(action.id).\(setting.key)"
+    }
+
+    static func options(for action: any ToteAction, defaults: UserDefaults = .standard) -> ActionOptions {
+        var options = ActionOptions()
+        for setting in action.settings {
+            let stored = defaults.object(forKey: key(action, setting))
+            options.values[setting.key] = switch (setting.defaultValue, stored) {
+            case (.bool, let v as Bool): .bool(v)
+            case (.number, let v as Double): .number(v)
+            case (.string, let v as String): .string(v)
+            default: setting.defaultValue
+            }
+        }
+        return options
+    }
+}
+
+// MARK: - 註冊表
+
+enum ActionRegistry {
+    static let all: [any ToteAction] = [
+        ConvertImageAction(),
+    ]
+
+    /// 對這些檔案全部適用的動作
+    static func actions(for urls: [URL]) -> [any ToteAction] {
+        all.filter { $0.accepts(urls) }
+    }
+}
+
+enum ActionError: LocalizedError {
+    case failed(URL)
+
+    var errorDescription: String? {
+        switch self {
+        case .failed(let url): "無法處理「\(url.lastPathComponent)」"
+        }
+    }
+}
+
+extension URL {
+    /// 檔案的 UTType：先問檔案系統，讀不到再看副檔名
+    var contentType: UTType? {
+        (try? resourceValues(forKeys: [.contentTypeKey]).contentType)
+            ?? UTType(filenameExtension: pathExtension)
+    }
+}

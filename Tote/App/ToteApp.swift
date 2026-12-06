@@ -5,7 +5,7 @@ struct ToteApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("Tote", systemImage: "tray") {
+        MenuBarExtra("Tote", systemImage: "handbag") {
             Button("新增暫存框") { appDelegate.shelves.newShelf(at: NSEvent.mouseLocation) }
             Button("全部關閉") { appDelegate.shelves.closeAll() }
             Divider()

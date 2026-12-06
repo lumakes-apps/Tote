@@ -66,6 +66,47 @@ final class ShelfManager {
         shelf.items.append(contentsOf: urls.filter { !existing.contains($0) }.map { ShelfItem(url: $0) })
     }
 
+    // MARK: 動作
+
+    func actionMenu(for itemIDs: Set<UUID>, in shelf: Shelf) -> NSMenu? {
+        let urls = shelf.items.filter { itemIDs.contains($0.id) }.map(\.url)
+        return ActionMenu.make(for: urls) { [weak self, weak shelf] action, choice in
+            guard let self, let shelf else { return }
+            self.run(action, choice: choice, on: itemIDs, in: shelf)
+        }
+    }
+
+    /// 在背景執行動作，產生的新檔案放在原本項目的後面
+    func run(_ action: any ToteAction, choice: ActionChoice?, on itemIDs: Set<UUID>, in shelf: Shelf) {
+        let inputs = shelf.items.filter { itemIDs.contains($0.id) }.map(\.url)
+        guard !inputs.isEmpty else { return }
+        let options = ActionSettingsStore.options(for: action)
+        shelf.pending += 1
+        Task {
+            defer { shelf.pending -= 1 }
+            do {
+                let outputs = try await Task.detached(priority: .userInitiated) {
+                    try await action.run(inputs, choice: choice, options: options)
+                }.value
+                insert(outputs, after: itemIDs, in: shelf)
+            } catch {
+                NSSound.beep()
+                let alert = NSAlert(error: error)
+                alert.messageText = "\(action.name)失敗"
+                alert.informativeText = error.localizedDescription
+                NSApp.activate()
+                alert.runModal()
+            }
+        }
+    }
+
+    private func insert(_ urls: [URL], after itemIDs: Set<UUID>, in shelf: Shelf) {
+        let existing = Set(shelf.items.map(\.url))
+        let new = urls.filter { !existing.contains($0) }.map { ShelfItem(url: $0) }
+        let index = shelf.items.lastIndex { itemIDs.contains($0.id) }.map { $0 + 1 } ?? shelf.items.endIndex
+        shelf.items.insert(contentsOf: new, at: index)
+    }
+
     func dragBegan(from shelf: Shelf, itemIDs: Set<UUID>) {
         activeDrag = (shelf, itemIDs)
         activeDragLandedInShelf = false

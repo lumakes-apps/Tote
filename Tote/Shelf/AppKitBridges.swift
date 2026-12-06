@@ -11,6 +11,8 @@ struct DragSource: NSViewRepresentable {
     let onBegin: () -> Void
     let onEnd: (NSDragOperation) -> Void
     var onClick: (() -> Void)?
+    /// 右鍵（或 control 點擊）時顯示的選單
+    var menu: (() -> NSMenu?)?
 
     func makeNSView(context: Context) -> DragSourceView { DragSourceView() }
 
@@ -19,6 +21,7 @@ struct DragSource: NSViewRepresentable {
         view.onBegin = onBegin
         view.onEnd = onEnd
         view.onClick = onClick
+        view.menuProvider = menu
     }
 }
 
@@ -27,9 +30,14 @@ final class DragSourceView: NSView, NSDraggingSource {
     var onBegin: () -> Void = {}
     var onEnd: (NSDragOperation) -> Void = { _ in }
     var onClick: (() -> Void)?
+    var menuProvider: (() -> NSMenu?)?
     private var mouseDownEvent: NSEvent?
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        menuProvider?()
+    }
 
     override func mouseDown(with event: NSEvent) {
         mouseDownEvent = event

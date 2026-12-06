@@ -75,9 +75,10 @@ struct ShelfView: View {
                             urls: shelf.items.map(\.url),
                             onBegin: { manager.dragBegan(from: shelf, itemIDs: Set(shelf.items.map(\.id))) },
                             onEnd: { manager.dragEnded(operation: $0) },
-                            onClick: { shelf.isExpanded = true }
+                            onClick: { shelf.isExpanded = true },
+                            menu: { manager.actionMenu(for: Set(shelf.items.map(\.id)), in: shelf) }
                         )
-                        .help("點一下展開，或直接拖出全部")
+                        .help("點一下展開、直接拖出全部，或按右鍵處理全部檔案")
                     }
             }
         }
@@ -148,6 +149,8 @@ private struct ItemCell: View {
     let manager: ShelfManager
     @State private var hovering = false
 
+    private var isSelected: Bool { shelf.selection.contains(item.id) }
+
     var body: some View {
         VStack(spacing: 4) {
             Thumbnail(url: item.url)
@@ -155,7 +158,11 @@ private struct ItemCell: View {
                     DragSource(
                         urls: [item.url],
                         onBegin: { manager.dragBegan(from: shelf, itemIDs: [item.id]) },
-                        onEnd: { manager.dragEnded(operation: $0) }
+                        onEnd: { manager.dragEnded(operation: $0) },
+                        onClick: {
+                            shelf.select(item.id, extending: NSEvent.modifierFlags.contains(.command))
+                        },
+                        menu: { manager.actionMenu(for: [item.id], in: shelf) }
                     )
                 }
             Text(item.url.lastPathComponent)
@@ -167,7 +174,11 @@ private struct ItemCell: View {
         }
         .frame(width: 76)
         .padding(.vertical, 4)
-        .background(hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 10))
+        .background(
+            isSelected ? AnyShapeStyle(.tint.opacity(0.28))
+                : hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear),
+            in: .rect(cornerRadius: 10)
+        )
         .overlay(alignment: .topTrailing) {
             if hovering {
                 CloseButton {

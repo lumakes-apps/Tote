@@ -1,9 +1,13 @@
 import AppKit
+import Quartz
 import SwiftUI
 
 /// 浮動的暫存框視窗：不搶焦點、出現在所有桌面與全螢幕 App 上方。
 final class ShelfPanel: NSPanel {
     var onCancel: (() -> Void)?
+    /// 按空白鍵時要預覽的檔案
+    var previewURLs: () -> [URL] = { [] }
+    private let quickLook = QuickLookSource()
 
     init() {
         super.init(
@@ -27,6 +31,49 @@ final class ShelfPanel: NSPanel {
 
     override func cancelOperation(_ sender: Any?) {
         onCancel?()
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if event.keyCode == KeyCode.space, event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty {
+            toggleQuickLook()
+        } else {
+            super.keyDown(with: event)
+        }
+    }
+
+    // MARK: 快速查看（空白鍵）
+
+    private func toggleQuickLook() {
+        guard let panel = QLPreviewPanel.shared() else { return }
+        if QLPreviewPanel.sharedPreviewPanelExists(), panel.isVisible {
+            panel.orderOut(nil)
+            return
+        }
+        quickLook.urls = previewURLs()
+        guard !quickLook.urls.isEmpty else { return }
+        // 暫存框不會讓 App 跑到前面；預覽面板要能收鍵盤（方向鍵切換、空白鍵關閉）得先把 App 叫到前面
+        NSApp.activate()
+        panel.makeKeyAndOrderFront(nil)
+        panel.reloadData()
+        panel.currentPreviewItemIndex = 0
+    }
+
+    // 預覽面板會沿著回應鏈找「誰來提供內容」，由這個視窗接手。
+    // 這幾個是舊式的 Objective-C 介面，Swift 不知道它們一定在主執行緒被呼叫，所以明確宣告
+    override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
+
+    override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        MainActor.assumeIsolated {
+            panel.dataSource = quickLook
+            panel.delegate = quickLook
+        }
+    }
+
+    override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        MainActor.assumeIsolated {
+            panel.dataSource = nil
+            panel.delegate = nil
+        }
     }
 }
 
@@ -91,6 +138,7 @@ final class ShelfPanelController {
         dropView.onDrop = { [unowned manager] pasteboard in manager.receive(pasteboard, into: shelf) }
         panel.contentView = dropView
         panel.onCancel = { [weak self] in self?.escape() }
+        panel.previewURLs = { shelf.previewURLs }
     }
 
     /// 出現在游標右上方
@@ -106,7 +154,9 @@ final class ShelfPanelController {
     }
 
     private func escape() {
-        if shelf.isExpanded {
+        if !shelf.selection.isEmpty {
+            shelf.selection = []
+        } else if shelf.isExpanded {
             shelf.isExpanded = false
         } else {
             manager.close(shelf)
