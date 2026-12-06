@@ -39,6 +39,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 用法：open Tote.app --args -ToteDebugShelf '("/path/a.png", "/path/b.pdf")'
         if let paths = UserDefaults.standard.stringArray(forKey: "ToteDebugShelf") {
             let shelf = shelves.openShelf(with: paths.map { URL(fileURLWithPath: $0) }, at: NSPoint(x: 400, y: 900), expanded: true)
+            // -ToteDebugSelect YES：選取第一個檔案
+            if UserDefaults.standard.bool(forKey: "ToteDebugSelect"), let first = shelf.items.first {
+                shelf.select(first.id, extending: false)
+            }
             // -ToteDebugKey YES：開成作用中的視窗
             if UserDefaults.standard.bool(forKey: "ToteDebugKey") {
                 shelves.controllers.first { $0.shelf === shelf }?.focus()

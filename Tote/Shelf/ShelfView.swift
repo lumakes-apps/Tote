@@ -198,9 +198,15 @@ private struct ItemCell: View {
 
     private var isSelected: Bool { shelf.selection.contains(item.id) }
 
+    /// 和 Finder 圖像顯示方式一樣的選取外觀：縮圖後面淺灰圓角底、檔名變成重點色的標籤
     var body: some View {
         VStack(spacing: 4) {
             Thumbnail(url: item.url)
+                .padding(4)
+                .background(
+                    .primary.opacity(isSelected ? 0.13 : hovering ? 0.06 : 0),
+                    in: .rect(cornerRadius: 8, style: .continuous)
+                )
                 .overlay {
                     DragSource(
                         urls: [item.url],
@@ -221,15 +227,15 @@ private struct ItemCell: View {
                 .lineLimit(2)
                 .truncationMode(.middle)
                 .multilineTextAlignment(.center)
+                .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                .padding(.horizontal, isSelected ? 4 : 0)
+                .padding(.vertical, isSelected ? 1 : 0)
+                .background(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear),
+                            in: .rect(cornerRadius: 4, style: .continuous))
+                .frame(maxWidth: 76)
                 .frame(height: 30, alignment: .top)
         }
         .frame(width: 76)
-        .padding(.vertical, 4)
-        .background(
-            isSelected ? AnyShapeStyle(.tint.opacity(0.28))
-                : hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear),
-            in: .rect(cornerRadius: 10)
-        )
         .overlay(alignment: .topTrailing) {
             if hovering {
                 CloseButton {
