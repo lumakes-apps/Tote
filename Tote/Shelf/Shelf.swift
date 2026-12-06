@@ -21,6 +21,8 @@ final class Shelf: Identifiable {
     var isTargeted = false
     /// 還在下載或等瀏覽器交出檔案的數量
     var pending = 0
+    /// 正在執行的動作（顯示進度、可以取消）
+    var jobs: [ShelfJob] = []
 
     /// 空白鍵要預覽的檔案：有選取就預覽選取的，沒有就全部
     var previewURLs: [URL] {
@@ -39,5 +41,26 @@ final class Shelf: Identifiable {
 
     init(number: Int) {
         self.number = number
+    }
+}
+
+/// 暫存框裡正在執行的一個動作
+@MainActor
+@Observable
+final class ShelfJob: Identifiable {
+    let id = UUID()
+    let title: String
+    let icon: String
+    /// nil 表示還不知道進度（顯示成跑馬燈）
+    var fraction: Double?
+    @ObservationIgnored var task: Task<Void, Never>?
+
+    init(title: String, icon: String) {
+        self.title = title
+        self.icon = icon
+    }
+
+    func cancel() {
+        task?.cancel()
     }
 }

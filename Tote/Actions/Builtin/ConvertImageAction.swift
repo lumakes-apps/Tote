@@ -42,16 +42,17 @@ struct ConvertImageAction: ToteAction {
             .map { ActionChoice(id: $0.type.identifier, title: "轉成 \($0.title)") }
     }
 
-    func run(_ inputs: [URL], choice: ActionChoice?, options: ActionOptions) async throws -> [URL] {
+    func run(_ inputs: [URL], choice: ActionChoice?, context: ActionContext) async throws -> [URL] {
         guard let choice, let target = UTType(choice.id),
               let preferred = target.preferredFilenameExtension else { return [] }
         // 系統偏好 .jpeg，但一般習慣 .jpg
         let ext = target == .jpeg ? "jpg" : preferred
-        let quality = options.number("quality") ?? 0.85
+        let quality = context.options.number("quality") ?? 0.85
         let folder = try Inbox.newFolder()
         var outputs: [URL] = []
-        for input in inputs {
+        for (index, input) in inputs.enumerated() {
             try Task.checkCancellation()
+            context.report(file: index, of: inputs.count, fraction: 0)
             if input.contentType == target { continue }
             let output = folder.appending(path: input.deletingPathExtension().lastPathComponent)
                 .appendingPathExtension(ext)
@@ -61,7 +62,7 @@ struct ConvertImageAction: ToteAction {
         return outputs
     }
 
-    private static func convert(_ input: URL, to output: URL, type: UTType, quality: Double) throws {
+    static func convert(_ input: URL, to output: URL, type: UTType, quality: Double) throws {
         guard let source = CGImageSourceCreateWithURL(input as CFURL, nil),
               var image = CGImageSourceCreateImageAtIndex(source, 0, nil),
               let destination = CGImageDestinationCreateWithURL(output as CFURL, type.identifier as CFString, 1, nil)

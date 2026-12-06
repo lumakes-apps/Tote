@@ -19,16 +19,37 @@ protocol ToteAction: Sendable {
     var acceptedTypes: [UTType] { get }
     var settings: [ActionSetting] { get }
 
+    /// 需要外部工具的插件，找不到工具時回傳 false，就不會出現在選單
+    var isAvailable: Bool { get }
+    /// 設定頁上顯示的狀態（例如「已找到 Upscayl 2.15」）
+    var statusMessage: String? { get }
+
     /// 執行前讓使用者挑的選項（例如目標格式），選單上顯示成子選單。空陣列表示直接執行。
     func choices(for inputs: [URL]) -> [ActionChoice]
 
-    /// 在背景執行，回傳產生的新檔案
-    func run(_ inputs: [URL], choice: ActionChoice?, options: ActionOptions) async throws -> [URL]
+    /// 在背景執行，回傳產生的新檔案。要定期檢查取消（`Task.checkCancellation()`），
+    /// 並用 `context.report` 回報進度
+    func run(_ inputs: [URL], choice: ActionChoice?, context: ActionContext) async throws -> [URL]
+}
+
+/// 執行時交給插件的東西：設定值，以及回報進度的方法
+struct ActionContext: Sendable {
+    var options: ActionOptions
+    /// 0...1 的整體進度
+    var report: @Sendable (Double) -> Void = { _ in }
+
+    /// 一次處理多個檔案時，換算成整體進度：第 `index` 個檔案做到 `fraction`
+    func report(file index: Int, of count: Int, fraction: Double) {
+        guard count > 0 else { return }
+        report((Double(index) + min(max(fraction, 0), 1)) / Double(count))
+    }
 }
 
 extension ToteAction {
     var summary: String { "" }
     var settings: [ActionSetting] { [] }
+    var isAvailable: Bool { true }
+    var statusMessage: String? { nil }
     func choices(for inputs: [URL]) -> [ActionChoice] { [] }
 
     /// 所有檔案都屬於宣告的類型才適用
@@ -125,11 +146,12 @@ enum ActionSettingsStore {
 enum ActionRegistry {
     static let all: [any ToteAction] = [
         ConvertImageAction(),
+        UpscaleImageAction(),
     ]
 
     /// 對這些檔案全部適用、而且沒被關掉的動作
     static func actions(for urls: [URL], defaults: UserDefaults = .standard) -> [any ToteAction] {
-        all.filter { ActionSettingsStore.isEnabled($0, defaults: defaults) && $0.accepts(urls) }
+        all.filter { ActionSettingsStore.isEnabled($0, defaults: defaults) && $0.accepts(urls) && $0.isAvailable }
     }
 }
 

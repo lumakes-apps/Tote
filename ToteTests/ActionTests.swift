@@ -44,7 +44,7 @@ struct ActionTests {
         let outputs = try await action.run(
             [png],
             choice: ActionChoice(id: UTType.jpeg.identifier, title: ""),
-            options: ActionSettingsStore.options(for: action, defaults: UserDefaults(suiteName: UUID().uuidString)!)
+            context: ActionContext(options: ActionSettingsStore.options(for: action, defaults: UserDefaults(suiteName: UUID().uuidString)!))
         )
         let output = try #require(outputs.first)
         defer { try? FileManager.default.removeItem(at: output.deletingLastPathComponent()) }

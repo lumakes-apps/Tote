@@ -68,7 +68,7 @@ struct ShelfView: View {
                     .frame(width: 96, height: 96)
                     .overlay(alignment: .topTrailing) { CountBadge(count: shelf.items.count) }
                     .overlay(alignment: .bottomTrailing) {
-                        if shelf.pending > 0 { ProgressView().controlSize(.small) }
+                        if shelf.pending > 0 && shelf.jobs.isEmpty { ProgressView().controlSize(.small) }
                     }
                     .overlay {
                         DragSource(
@@ -83,6 +83,11 @@ struct ShelfView: View {
             }
         }
         .padding(14)
+        .overlay(alignment: .bottom) {
+            if let job = shelf.jobs.first {
+                CompactJobView(job: job, more: shelf.jobs.count - 1).offset(y: 10)
+            }
+        }
         .overlay(alignment: .topLeading) {
             if hovering { CloseButton(isDestructive: true) { manager.close(shelf) }.offset(x: -6, y: -6) }
         }
@@ -121,6 +126,8 @@ struct ShelfView: View {
                 .help("關閉暫存框（裡面的項目不會保留）")
             }
             .buttonStyle(.borderless)
+
+            ForEach(shelf.jobs) { JobRow(job: $0) }
 
             ScrollView {
                 LazyVGrid(
@@ -252,5 +259,68 @@ private struct TitleTab: View {
             .onHover { hovering = $0 }
             .animation(.snappy(duration: 0.15), value: hovering)
             .help("拖曳移動暫存框")
+    }
+}
+
+// MARK: - 執行中的動作
+
+/// 展開時：每個動作一列，有名稱、進度條、取消
+private struct JobRow: View {
+    let job: ShelfJob
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: job.icon).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack {
+                    Text(job.title).font(.caption)
+                    Spacer()
+                    if let fraction = job.fraction {
+                        Text(fraction.formatted(.percent.precision(.fractionLength(0))))
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                ProgressView(value: job.fraction).controlSize(.small)
+            }
+            CancelJobButton(job: job)
+        }
+        .padding(8)
+        .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 10))
+    }
+}
+
+/// 收合時：疊圖下方的小膠囊
+private struct CompactJobView: View {
+    let job: ShelfJob
+    let more: Int
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ProgressView(value: job.fraction)
+                .controlSize(.mini)
+                .frame(width: 54)
+            if more > 0 {
+                Text("+\(more)").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+            }
+            CancelJobButton(job: job)
+        }
+        .padding(.leading, 8).padding(.trailing, 3).padding(.vertical, 3)
+        .background(.regularMaterial, in: .capsule)
+        .help(job.title)
+    }
+}
+
+private struct CancelJobButton: View {
+    let job: ShelfJob
+
+    var body: some View {
+        Button { job.cancel() } label: {
+            Image(systemName: "xmark.circle.fill")
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(.secondary)
+        }
+        .buttonStyle(.plain)
+        .help("取消")
     }
 }

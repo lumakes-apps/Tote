@@ -55,7 +55,9 @@ private struct ActionOverviewRow: View {
             ActionIcon(action: action)
             VStack(alignment: .leading, spacing: 2) {
                 Text(action.name)
-                Text("適用：\(action.typeDescription)").font(.caption).foregroundStyle(.secondary)
+                Text(action.isAvailable ? "適用：\(action.typeDescription)" : (action.statusMessage ?? "目前無法使用"))
+                    .font(.caption)
+                    .foregroundStyle(action.isAvailable ? Color.secondary : Color.orange)
             }
             Spacer()
             if !action.settings.isEmpty {
@@ -94,6 +96,13 @@ struct ActionSettingsPage: View {
                 .padding(.vertical, 4)
                 Toggle("啟用", isOn: $enabled)
                 LabeledContent("適用檔案", value: action.typeDescription)
+                if let status = action.statusMessage {
+                    LabeledContent("狀態") {
+                        Label(status, systemImage: action.isAvailable ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                            .foregroundStyle(action.isAvailable ? Color.green : Color.orange)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
             }
 
             Section("設定") {

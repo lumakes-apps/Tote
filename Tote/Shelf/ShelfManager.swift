@@ -26,11 +26,16 @@ final class ShelfManager {
 
     func close(_ shelf: Shelf) {
         guard let index = controllers.firstIndex(where: { $0.shelf === shelf }) else { return }
+        // 框關掉了，還在跑的動作也沒有地方放結果，一起取消
+        shelf.jobs.forEach { $0.cancel() }
         controllers.remove(at: index).close()
     }
 
     func closeAll() {
-        controllers.forEach { $0.close() }
+        controllers.forEach { controller in
+            controller.shelf.jobs.forEach { $0.cancel() }
+            controller.close()
+        }
         controllers.removeAll()
     }
 
@@ -76,19 +81,30 @@ final class ShelfManager {
         }
     }
 
-    /// 在背景執行動作，產生的新檔案放在原本項目的後面
+    /// 在背景執行動作，產生的新檔案放在原本項目的後面。框上會顯示進度，可以取消。
     func run(_ action: any ToteAction, choice: ActionChoice?, on itemIDs: Set<UUID>, in shelf: Shelf) {
         let inputs = shelf.items.filter { itemIDs.contains($0.id) }.map(\.url)
         guard !inputs.isEmpty else { return }
-        let options = ActionSettingsStore.options(for: action)
-        shelf.pending += 1
-        Task {
-            defer { shelf.pending -= 1 }
+        let job = ShelfJob(title: choice.map { "\(action.name)：\($0.title)" } ?? action.name, icon: action.icon)
+        let context = ActionContext(options: ActionSettingsStore.options(for: action)) { fraction in
+            Task { @MainActor in job.fraction = fraction }
+        }
+        shelf.jobs.append(job)
+        job.task = Task {
+            defer { shelf.jobs.removeAll { $0 === job } }
+            // 用獨立的背景工作跑，取消時一併傳下去
+            let work = Task.detached(priority: .userInitiated) {
+                try await action.run(inputs, choice: choice, context: context)
+            }
             do {
-                let outputs = try await Task.detached(priority: .userInitiated) {
-                    try await action.run(inputs, choice: choice, options: options)
-                }.value
+                let outputs = try await withTaskCancellationHandler {
+                    try await work.value
+                } onCancel: {
+                    work.cancel()
+                }
                 insert(outputs, after: itemIDs, in: shelf)
+            } catch is CancellationError {
+                // 使用者取消，不用提示
             } catch {
                 NSSound.beep()
                 let alert = NSAlert(error: error)
