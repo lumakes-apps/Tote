@@ -89,3 +89,43 @@ struct TileDropTests {
         #expect(shelf.notice == "這個動作不適用這些檔案")
     }
 }
+
+/// 拖曳狀態卡住時（拖出項目後沒收到「拖曳結束」），外部拖進來的檔案仍要正常放進框
+@MainActor
+struct StaleDragTests {
+    @Test("上一次從框裡拖出沒正常結束，之後從 Finder 拖進來的檔案照樣放得進去")
+    func externalDropIgnoresStaleInternalDrag() {
+        let manager = ShelfManager(history: ShelfHistory(defaults: UserDefaults(suiteName: UUID().uuidString)!))
+        defer { manager.closeAll() }
+        let old = manager.openShelf(with: [URL(fileURLWithPath: "/System/Library/CoreServices/SystemVersion.plist")], at: .zero)
+        // 開始從舊框拖出，但永遠沒收到結束通知
+        manager.dragBegan(from: old, itemIDs: Set(old.items.map(\.id)))
+        let target = manager.openShelf(with: [], at: .zero)
+
+        let file = URL(fileURLWithPath: "/System/Library/CoreServices/SystemVersion.plist")
+        let pasteboard = NSPasteboard(name: .init("tote-stale-\(UUID().uuidString)"))
+        pasteboard.clearContents()
+        pasteboard.writeObjects([file as NSURL])
+
+        #expect(manager.receive(pasteboard, into: target, fromShelfDrag: false))
+        #expect(target.items.map(\.url) == [file])
+        #expect(old.items.count == 1)
+    }
+}
+
+@MainActor
+struct PlainDropTests {
+    @Test("一般放下（不是拖到圖塊上）：檔案要真的放進框裡")
+    func plainDropAddsFile() {
+        let manager = ShelfManager(history: ShelfHistory(defaults: UserDefaults(suiteName: UUID().uuidString)!))
+        defer { manager.closeAll() }
+        let shelf = manager.openShelf(with: [], at: .zero)
+        let file = URL(fileURLWithPath: "/System/Library/CoreServices/SystemVersion.plist")
+        let pasteboard = NSPasteboard(name: .init("tote-plain-\(UUID().uuidString)"))
+        pasteboard.clearContents()
+        pasteboard.writeObjects([file as NSURL])
+
+        #expect(manager.receive(pasteboard, into: shelf, fromShelfDrag: false))
+        #expect(shelf.items.map(\.url) == [file])
+    }
+}

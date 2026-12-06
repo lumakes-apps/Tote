@@ -1,11 +1,13 @@
 import AppKit
 import Observation
+import os
 
 /// 管理所有暫存框，並處理放入、框與框之間移動、拖出。
 @MainActor
 @Observable
 final class ShelfManager {
     private(set) var controllers: [ShelfPanelController] = []
+    @ObservationIgnored private let logger = Logger(subsystem: "com.lumakes.tote", category: "Drop")
     let history: ShelfHistory
 
     /// `history` 可以換成獨立的儲存位置（測試用，避免動到真正的「最近關閉」）
@@ -72,10 +74,20 @@ final class ShelfManager {
     /// 有東西放進 `target`。回傳是否接受。
     /// 有東西放進 `target`。回傳是否接受。
     /// `received` 在東西真的進到框裡之後呼叫（瀏覽器圖片要等下載完），帶著這些項目的 ID。
+    ///
+    /// `fromShelfDrag`：這次拖曳是不是從 Tote 的暫存框拖出來的（由系統的 draggingSource 判斷）。
+    /// 不能只看自己記的 activeDrag：拖曳途中來源框被拆掉時收不到「拖曳結束」，activeDrag 會一直留著，
+    /// 之後外部拖進來的檔案就會被誤當成「從框裡移過來」而什麼都沒加。
     @discardableResult
-    func receive(_ pasteboard: NSPasteboard, into target: Shelf,
+    func receive(_ pasteboard: NSPasteboard, into target: Shelf, fromShelfDrag: Bool,
                  allowSameShelf: Bool = false, received: ((Set<UUID>) -> Void)? = nil) -> Bool {
-        if let drag = activeDrag {
+        if !fromShelfDrag, activeDrag != nil {
+            logger.notice("清掉沒正常結束的拖曳狀態")
+            activeDrag = nil
+            activeDragLandedInShelf = false
+        }
+        logger.info("receive types=\((pasteboard.types ?? []).map(\.rawValue).joined(separator: ","), privacy: .public) internal=\(fromShelfDrag, privacy: .public)")
+        if fromShelfDrag, let drag = activeDrag {
             activeDragLandedInShelf = true
             // 從同一個框拖過來：一般放下什麼都不做；拖到圖塊上則直接處理這些項目
             if drag.shelf === target {
@@ -92,16 +104,27 @@ final class ShelfManager {
         }
         let payload = DropPayload(pasteboard)
         if !payload.fileURLs.isEmpty {
-            received?(add(payload.fileURLs, to: target))
+            // 先加再通知：寫成 received?(add(...)) 的話，received 是 nil 時連 add 都不會執行
+            let ids = add(payload.fileURLs, to: target)
+            received?(ids)
             return true
         }
-        guard !payload.isEmpty else { return false }
+        guard !payload.isEmpty else {
+            logger.notice("拖進來的內容沒有可以收的東西")
+            return false
+        }
         // 瀏覽器的圖片、網址：要等存成檔案才放進框
         target.pending += 1
         Task {
             let urls = await payload.resolve()
             target.pending -= 1
-            if urls.isEmpty { NSSound.beep() } else { received?(add(urls, to: target)) }
+            if urls.isEmpty {
+                self.logger.error("瀏覽器圖片／網址存檔失敗")
+                NSSound.beep()
+            } else {
+                let ids = self.add(urls, to: target)
+                received?(ids)
+            }
         }
         return true
     }
@@ -119,9 +142,9 @@ final class ShelfManager {
 
     /// 檔案拖到動作列的圖塊上：先放進框裡，再執行那個圖塊的動作。
     /// 需要選擇的（例如轉成哪種格式、「更多」「傳送」）在放下的位置跳出選單。
-    func drop(_ pasteboard: NSPasteboard, onTile tile: TileTarget, in shelf: Shelf,
+    func drop(_ pasteboard: NSPasteboard, onTile tile: TileTarget, in shelf: Shelf, fromShelfDrag: Bool = false,
               showMenu: @escaping (NSMenu) -> Void) -> Bool {
-        receive(pasteboard, into: shelf, allowSameShelf: true) { [weak self, weak shelf] ids in
+        receive(pasteboard, into: shelf, fromShelfDrag: fromShelfDrag, allowSameShelf: true) { [weak self, weak shelf] ids in
             guard let self, let shelf else { return }
             let urls = shelf.items.filter { ids.contains($0.id) }.map(\.url)
             let actions = tile.actionIDs

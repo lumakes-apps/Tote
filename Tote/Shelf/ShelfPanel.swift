@@ -81,11 +81,12 @@ final class ShelfPanel: NSPanel {
 /// （檔案承諾、圖片資料、網址），SwiftUI 的 dropDestination 只給得出 URL。
 final class ShelfDropView: NSView {
     var onTargetChange: (Bool) -> Void = { _ in }
-    var onDrop: (NSPasteboard) -> Bool = { _ in false }
+    /// 第二個參數：這次拖曳是不是從 Tote 的暫存框拖出來的
+    var onDrop: (NSPasteboard, Bool) -> Bool = { _, _ in false }
     /// 動作列圖塊：給一個 SwiftUI 座標（左上角原點），回傳落在哪個圖塊
     var tileAt: (CGPoint) -> (id: String, target: TileTarget)? = { _ in nil }
     var onTileHover: (String?) -> Void = { _ in }
-    var onTileDrop: (TileTarget, NSPasteboard, NSPoint) -> Bool = { _, _, _ in false }
+    var onTileDrop: (TileTarget, NSPasteboard, NSPoint, Bool) -> Bool = { _, _, _, _ in false }
 
     private let content: NSView
 
@@ -134,10 +135,12 @@ final class ShelfDropView: NSView {
     }
 
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        // 拖曳來源是同一個 App 裡的 view 時，draggingSource 才拿得到；是暫存框的拖曳來源就是框裡的項目
+        let fromShelf = sender.draggingSource is DragSourceView
         if let hit = tile(at: sender.draggingLocation) {
-            return onTileDrop(hit.target, sender.draggingPasteboard, sender.draggingLocation)
+            return onTileDrop(hit.target, sender.draggingPasteboard, sender.draggingLocation, fromShelf)
         }
-        return onDrop(sender.draggingPasteboard)
+        return onDrop(sender.draggingPasteboard, fromShelf)
     }
 
     /// 在放下的位置跳出選單（等拖曳結束再跳，不然會卡住拖曳流程）
@@ -163,14 +166,18 @@ final class ShelfPanelController {
         }
         let dropView = ShelfDropView(content: NSHostingView(rootView: root))
         dropView.onTargetChange = { shelf.isTargeted = $0 }
-        dropView.onDrop = { [unowned manager] pasteboard in manager.receive(pasteboard, into: shelf) }
+        dropView.onDrop = { [unowned manager] pasteboard, fromShelf in
+            manager.receive(pasteboard, into: shelf, fromShelfDrag: fromShelf)
+        }
         dropView.tileAt = { point in
             guard shelf.isExpanded else { return nil }
             return shelf.tileTargets.first { $0.value.frame.contains(point) }.map { ($0.key, $0.value) }
         }
         dropView.onTileHover = { id in if shelf.dropTile != id { shelf.dropTile = id } }
-        dropView.onTileDrop = { [unowned manager, unowned dropView] tile, pasteboard, location in
-            manager.drop(pasteboard, onTile: tile, in: shelf) { menu in dropView.popUp(menu, at: location) }
+        dropView.onTileDrop = { [unowned manager, unowned dropView] tile, pasteboard, location, fromShelf in
+            manager.drop(pasteboard, onTile: tile, in: shelf, fromShelfDrag: fromShelf) { menu in
+                dropView.popUp(menu, at: location)
+            }
         }
         panel.contentView = dropView
         panel.onCancel = { [weak self] in self?.escape() }
