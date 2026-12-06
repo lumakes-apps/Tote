@@ -260,6 +260,7 @@ private struct ActionIcon: View {
 extension ToteAction {
     /// 「適用檔案」的說明，例如「影像」「PDF 文件」
     var typeDescription: String {
-        acceptedTypes.map { $0.localizedDescription ?? $0.identifier }.joined(separator: "、")
+        if acceptedTypes.contains(.item) { return "任何檔案" }
+        return acceptedTypes.map { $0.localizedDescription ?? $0.identifier }.joined(separator: "、")
     }
 }

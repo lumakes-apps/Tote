@@ -96,3 +96,12 @@ struct ShareActionTests {
         #expect(ShareAction.localSend.statusMessage != nil)
     }
 }
+
+struct LocalizationTests {
+    @Test("系統的檔案類型名稱是中文（App 宣告為繁體中文）")
+    func typeNamesAreChinese() {
+        let description = ConvertImageAction().typeDescription
+        #expect(description != "image", "拿到「\(description)」")
+        #expect(ShareAction.airDrop.typeDescription == "任何檔案")
+    }
+}

@@ -65,8 +65,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let root = SettingsView(cleanInbox: { [weak self] in self?.cleanInbox() ?? 0 })
             let window = NSWindow(contentViewController: NSHostingController(rootView: root))
             window.title = "Tote 設定"
-            window.styleMask = [.titled, .closable, .fullSizeContentView]
-            window.titlebarAppearsTransparent = true
+            // 標準的設定視窗：有工具列（統一樣式），內容捲到標題列底下時系統會處理邊緣效果，
+            // 不會和標題重疊
+            window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
+            window.toolbar = NSToolbar(identifier: "Settings")
+            window.toolbarStyle = .unified
             window.isReleasedWhenClosed = false
             window.center()
             settingsWindow = window
