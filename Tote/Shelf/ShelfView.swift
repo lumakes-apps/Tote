@@ -26,6 +26,17 @@ struct ShelfView: View {
         // 文字會糊掉；有這層打底，作用中、非作用中都維持一定的霧面程度，字一直讀得清楚
         .glassEffect(.regular.tint(Color(nsColor: .windowBackgroundColor)
             .opacity((ShelfFrost(rawValue: frost) ?? .standard).tintOpacity)), in: .rect(cornerRadius: 24))
+        // 視窗本身不畫系統陰影（見 ShelfPanel），改由這裡畫貼著圓角形狀的陰影；
+        // 半徑 + 位移小於外圍留白 14，不會被視窗邊緣切掉
+        .background {
+            RoundedRectangle(cornerRadius: 24)
+                .fill(.black.opacity(0.001))
+                .shadow(color: .black.opacity(0.3), radius: 9, y: 3)
+        }
+        // 極細的外框，淺色背景上也看得出框的邊緣
+        .overlay {
+            RoundedRectangle(cornerRadius: 24).strokeBorder(.primary.opacity(0.1), lineWidth: 0.5)
+        }
         .overlay {
             if shelf.isTargeted {
                 RoundedRectangle(cornerRadius: 24).strokeBorder(.tint, lineWidth: 3)

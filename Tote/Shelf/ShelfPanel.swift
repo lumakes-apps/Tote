@@ -21,7 +21,9 @@ final class ShelfPanel: NSPanel {
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         backgroundColor = .clear
         isOpaque = false
-        hasShadow = true
+        // 不用系統的視窗陰影：系統依視窗不透明的範圍算陰影輪廓，玻璃邊緣的微光會讓它把四周透明的留白
+        // 也算進去，陰影變成一圈比框還大的灰框（作用中時陰影更深更明顯）。玻璃自己會畫貼著形狀的陰影
+        hasShadow = false
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
     }
@@ -218,7 +220,6 @@ final class ShelfPanelController {
         frame.origin.y = frame.maxY - size.height
         frame.size = size
         panel.setFrame(clamped(frame, near: frame.origin), display: true)
-        panel.invalidateShadow()
     }
 
     private func clamped(_ frame: NSRect, near point: NSPoint) -> NSRect {
