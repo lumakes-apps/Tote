@@ -11,7 +11,7 @@ struct EditImageAction: ToteAction {
     let name = "編輯圖片"
     let shortName = "編輯"
     let summary = "用你裝的圖片編輯器打開，例如 Photoshop、Affinity、Pixelmator Pro、Shottr、預覽程式。編輯器開不了的格式會先轉成 PNG 副本。"
-    let icon = "pencil-simple-line"
+    let icon = "pencil-simple"
     let acceptedTypes: [UTType] = [.image]
 
     struct Editor: Sendable, Hashable {
