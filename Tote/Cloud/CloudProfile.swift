@@ -32,9 +32,46 @@ struct CloudProfile: Codable, Identifiable, Hashable, Sendable {
     var expiryHours = 24
 
     /// 欄位都填了（密鑰另外檢查）
-    var isComplete: Bool {
-        URL(string: endpoint)?.host != nil && !bucket.isEmpty && !accessKeyID.isEmpty && !region.isEmpty
-            && (linkMode == .presigned || URL(string: publicBaseURL)?.host != nil)
+    var isComplete: Bool { missingFields.isEmpty }
+
+    /// 還沒填好的欄位，設定頁用來提示「還缺什麼」
+    var missingFields: [String] {
+        let p = cleaned()
+        var missing: [String] = []
+        if p.endpoint.isEmpty {
+            missing.append("服務網址")
+        } else if !Self.isWebAddress(p.endpoint) {
+            missing.append("服務網址（要是 https:// 開頭的完整網址）")
+        }
+        if p.region.isEmpty { missing.append("區域") }
+        if p.bucket.isEmpty { missing.append("儲存桶") }
+        if p.accessKeyID.isEmpty { missing.append("存取金鑰 ID") }
+        if p.linkMode == .publicURL {
+            if p.publicBaseURL.isEmpty {
+                missing.append("公開網址（或把「連結」改成臨時連結）")
+            } else if !Self.isWebAddress(p.publicBaseURL) {
+                missing.append("公開網址（要是 https:// 開頭的完整網址）")
+            }
+        }
+        return missing
+    }
+
+    private static func isWebAddress(_ text: String) -> Bool {
+        guard let url = URL(string: text), let scheme = url.scheme, url.host?.isEmpty == false else { return false }
+        return scheme == "https" || scheme == "http"
+    }
+
+    /// 去掉貼上時常帶到的前後空白、換行（從網頁複製金鑰、網址很常發生）
+    func cleaned() -> CloudProfile {
+        var p = self
+        let trim = { (s: String) in s.trimmingCharacters(in: .whitespacesAndNewlines) }
+        p.endpoint = trim(endpoint)
+        p.region = trim(region)
+        p.bucket = trim(bucket)
+        p.accessKeyID = trim(accessKeyID)
+        p.publicBaseURL = trim(publicBaseURL)
+        p.prefix = trim(prefix)
+        return p
     }
 
     /// 設定好、密鑰也在，可以上傳

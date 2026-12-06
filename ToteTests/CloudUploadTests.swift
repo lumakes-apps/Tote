@@ -97,6 +97,24 @@ struct CloudUploadTests {
         #expect(separate[1].fileSize > 0)
     }
 
+    @Test("貼上帶空白、換行也能用；缺什麼會列出來")
+    func pastedWhitespace() {
+        var p = profile()
+        p.endpoint = "  https://abc123.r2.cloudflarestorage.com\n"
+        p.bucket = "my-files "
+        p.accessKeyID = "\tAKID\n"
+        #expect(p.isComplete)
+        #expect(S3Client(profile: p, secret: " s \n").objectURL("a.png").absoluteString
+                == "https://abc123.r2.cloudflarestorage.com/my-files/a.png")
+        p.endpoint = "abc123.r2.cloudflarestorage.com"
+        p.bucket = ""
+        #expect(p.missingFields == ["服務網址（要是 https:// 開頭的完整網址）", "儲存桶"])
+        p.endpoint = "https://abc123.r2.cloudflarestorage.com"
+        p.bucket = "b"
+        p.linkMode = .publicURL
+        #expect(p.missingFields == ["公開網址（或把「連結」改成臨時連結）"])
+    }
+
     @Test("設定完整度：公開網址模式要填公開網址")
     func completeness() {
         var p = profile()

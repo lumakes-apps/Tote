@@ -102,8 +102,17 @@ private struct CloudProfileEditor: View {
     @State private var testResult: (ok: Bool, text: String)?
 
     private var hasStoredSecret: Bool { !isNew && CloudSecrets.read(for: profile.id) != nil }
-    private var effectiveSecret: String? { secret.isEmpty ? CloudSecrets.read(for: profile.id) : secret }
-    private var canSave: Bool { profile.isComplete && effectiveSecret != nil && !profile.name.isEmpty }
+    private var trimmedSecret: String { secret.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var effectiveSecret: String? { trimmedSecret.isEmpty ? CloudSecrets.read(for: profile.id) : trimmedSecret }
+    private var canSave: Bool { missing.isEmpty }
+
+    /// 還缺的欄位：顯示在「測試連線」下面，不然按鈕變灰卻不知道為什麼
+    private var missing: [String] {
+        var fields = profile.missingFields
+        if profile.name.trimmingCharacters(in: .whitespaces).isEmpty { fields.insert("名稱", at: 0) }
+        if effectiveSecret == nil { fields.append("密鑰") }
+        return fields
+    }
 
     private static let expiryChoices = [1, 6, 24, 72, 168]
 
@@ -157,7 +166,7 @@ private struct CloudProfileEditor: View {
                 Section {
                     HStack {
                         Button("測試連線") { test() }
-                            .disabled(!profile.isComplete || effectiveSecret == nil || testing)
+                            .disabled(!missing.isEmpty || testing)
                         if testing { ProgressView().controlSize(.small) }
                         if let result = testResult {
                             Label(result.text, systemImage: result.ok ? "checkmark.circle.fill" : "xmark.circle.fill")
@@ -167,7 +176,12 @@ private struct CloudProfileEditor: View {
                         }
                     }
                 } footer: {
-                    Text("會上傳一個很小的測試檔再刪掉。").foregroundStyle(.secondary)
+                    if missing.isEmpty {
+                        Text("會上傳一個很小的測試檔再刪掉。").foregroundStyle(.secondary)
+                    } else {
+                        Label("還缺：\(missing.joined(separator: "、"))", systemImage: "exclamationmark.circle")
+                            .foregroundStyle(.orange)
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -226,8 +240,8 @@ private struct CloudProfileEditor: View {
     }
 
     private func save() {
-        if !secret.isEmpty { CloudSecrets.save(secret, for: profile.id) }
-        onSave(profile)
+        if !trimmedSecret.isEmpty { CloudSecrets.save(trimmedSecret, for: profile.id) }
+        onSave(profile.cleaned())
         dismiss()
     }
 }

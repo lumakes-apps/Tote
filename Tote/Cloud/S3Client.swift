@@ -7,8 +7,11 @@ struct S3Client: Sendable {
     let signer: S3Signer
 
     init(profile: CloudProfile, secret: String) {
+        let profile = profile.cleaned()
         self.profile = profile
-        signer = S3Signer(accessKeyID: profile.accessKeyID, secretAccessKey: secret, region: profile.region)
+        signer = S3Signer(accessKeyID: profile.accessKeyID,
+                          secretAccessKey: secret.trimmingCharacters(in: .whitespacesAndNewlines),
+                          region: profile.region)
     }
 
     /// 讀鑰匙圈裡的密鑰建立；設定不完整或沒有密鑰就丟錯
