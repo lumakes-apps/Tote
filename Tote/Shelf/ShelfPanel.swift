@@ -187,10 +187,10 @@ final class ShelfPanelController {
         panel.previewURLs = { shelf.previewURLs }
     }
 
-    /// 出現在游標右上方
+    /// 出現在游標正下方、游標落在框的正中央：搖完框就已經在拖著的檔案底下，直接放開就放進去
     func show(near point: NSPoint) {
         let size = panel.contentView?.fittingSize ?? CGSize(width: 150, height: 170)
-        let frame = NSRect(x: point.x + 24, y: point.y + 48 - size.height, width: size.width, height: size.height)
+        let frame = NSRect(x: point.x - size.width / 2, y: point.y - size.height / 2, width: size.width, height: size.height)
         panel.setFrame(clamped(frame, near: point), display: true)
         panel.orderFrontRegardless()
     }

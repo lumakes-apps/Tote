@@ -65,9 +65,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         #endif
 
-        let monitor = DragShakeMonitor { [weak self] point in
-            self?.shelves.newShelf(at: point)
-        }
+        let monitor = DragShakeMonitor(
+            onShake: { [weak self] point in self?.shelves.newShelf(at: point) },
+            onDragEnded: { [weak self] in self?.shelves.shakeDragEnded() }
+        )
         monitor.start()
         self.monitor = monitor
     }

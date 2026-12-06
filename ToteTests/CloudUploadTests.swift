@@ -115,6 +115,17 @@ struct CloudUploadTests {
         #expect(p.missingFields == ["公開網址（或把「連結」改成臨時連結）"])
     }
 
+    @Test("舊版存的設定（少了後來加的欄位）照樣讀得進來")
+    func decodesOlderProfiles() throws {
+        let json = #"[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","name":"舊的","endpoint":"https://a.r2.cloudflarestorage.com","region":"auto","bucket":"b","accessKeyID":"k","pathStyle":true,"prefix":"","linkMode":"presigned","publicBaseURL":"","expiryHours":24}]"#
+        let defaults = UserDefaults(suiteName: "tote-test-\(UUID().uuidString)")!
+        defaults.set(Data(json.utf8), forKey: CloudProfileStore.key)
+        let profiles = CloudProfileStore.load(defaults: defaults)
+        #expect(profiles.map(\.name) == ["舊的"])
+        #expect(profiles.first?.provider == .r2)
+        #expect(profiles.first?.isReady == true)
+    }
+
     @Test("設定完整度：公開網址模式要填公開網址")
     func completeness() {
         var p = profile()

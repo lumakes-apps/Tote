@@ -101,16 +101,17 @@ private struct CloudProfileEditor: View {
     @State private var testing = false
     @State private var testResult: (ok: Bool, text: String)?
 
-    private var hasStoredSecret: Bool { !isNew && CloudSecrets.read(for: profile.id) != nil }
+    private var hasStoredSecret: Bool { !isNew && profile.hasSecret }
     private var trimmedSecret: String { secret.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var effectiveSecret: String? { trimmedSecret.isEmpty ? CloudSecrets.read(for: profile.id) : trimmedSecret }
+    /// 畫面判斷只看「有沒有存過」，不讀鑰匙圈（每次重畫都讀會很慢）
+    private var hasSecret: Bool { !trimmedSecret.isEmpty || hasStoredSecret }
     private var canSave: Bool { missing.isEmpty }
 
     /// 還缺的欄位：顯示在「測試連線」下面，不然按鈕變灰卻不知道為什麼
     private var missing: [String] {
         var fields = profile.missingFields
         if profile.name.trimmingCharacters(in: .whitespaces).isEmpty { fields.insert("名稱", at: 0) }
-        if effectiveSecret == nil { fields.append("密鑰") }
+        if !hasSecret { fields.append("密鑰") }
         return fields
     }
 
@@ -224,7 +225,11 @@ private struct CloudProfileEditor: View {
     }
 
     private func test() {
-        guard let secret = effectiveSecret else { return }
+        // 真的要連線才讀鑰匙圈
+        guard let secret = trimmedSecret.isEmpty ? CloudSecrets.read(for: profile.id) : trimmedSecret else {
+            testResult = (false, "讀不到已儲存的密鑰，請重新輸入")
+            return
+        }
         testing = true
         testResult = nil
         let client = S3Client(profile: profile, secret: secret)
@@ -240,8 +245,9 @@ private struct CloudProfileEditor: View {
     }
 
     private func save() {
-        if !trimmedSecret.isEmpty { CloudSecrets.save(trimmedSecret, for: profile.id) }
-        onSave(profile.cleaned())
+        var saved = profile.cleaned()
+        if !trimmedSecret.isEmpty { saved.hasSecret = CloudSecrets.save(trimmedSecret, for: profile.id) }
+        onSave(saved)
         dismiss()
     }
 }

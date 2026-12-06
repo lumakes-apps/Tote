@@ -30,6 +30,32 @@ struct CloudProfile: Codable, Identifiable, Hashable, Sendable {
     var publicBaseURL = ""
     /// 臨時連結的有效時間（小時，1…168）
     var expiryHours = 24
+    /// 鑰匙圈裡有沒有這組的密鑰（只記有沒有，不存密鑰本身）。
+    /// 讀鑰匙圈很慢（第一次要好幾秒，App 更新後還可能跳出授權視窗），平常判斷能不能用就看這個，
+    /// 真的要上傳、測試連線時才去讀密鑰
+    var hasSecret = false
+
+    init() {}
+
+    /// 舊版存的設定少了某些欄位也讀得進來，缺的用預設值
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = CloudProfile()
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? d.id
+        provider = try c.decodeIfPresent(Preset.self, forKey: .provider) ?? d.provider
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? d.name
+        endpoint = try c.decodeIfPresent(String.self, forKey: .endpoint) ?? d.endpoint
+        region = try c.decodeIfPresent(String.self, forKey: .region) ?? d.region
+        bucket = try c.decodeIfPresent(String.self, forKey: .bucket) ?? d.bucket
+        accessKeyID = try c.decodeIfPresent(String.self, forKey: .accessKeyID) ?? d.accessKeyID
+        pathStyle = try c.decodeIfPresent(Bool.self, forKey: .pathStyle) ?? d.pathStyle
+        prefix = try c.decodeIfPresent(String.self, forKey: .prefix) ?? d.prefix
+        linkMode = try c.decodeIfPresent(LinkMode.self, forKey: .linkMode) ?? d.linkMode
+        publicBaseURL = try c.decodeIfPresent(String.self, forKey: .publicBaseURL) ?? d.publicBaseURL
+        expiryHours = try c.decodeIfPresent(Int.self, forKey: .expiryHours) ?? d.expiryHours
+        // 舊版沒有這個欄位：先當作有，真的上傳時讀不到密鑰會提示
+        hasSecret = try c.decodeIfPresent(Bool.self, forKey: .hasSecret) ?? true
+    }
 
     /// 欄位都填了（密鑰另外檢查）
     var isComplete: Bool { missingFields.isEmpty }
@@ -74,8 +100,8 @@ struct CloudProfile: Codable, Identifiable, Hashable, Sendable {
         return p
     }
 
-    /// 設定好、密鑰也在，可以上傳
-    var isReady: Bool { isComplete && CloudSecrets.read(for: id) != nil }
+    /// 設定好、也存過密鑰，可以上傳（不讀鑰匙圈）
+    var isReady: Bool { isComplete && hasSecret }
 
     /// 正規化後的路徑前綴：去掉開頭的 /，非空的話結尾補 /
     var normalizedPrefix: String {

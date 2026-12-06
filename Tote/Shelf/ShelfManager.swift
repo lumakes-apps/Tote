@@ -24,12 +24,31 @@ final class ShelfManager {
     func newShelf(at point: NSPoint) {
         if let empty = controllers.first(where: { $0.shelf.items.isEmpty && $0.shelf.pending == 0 }) {
             empty.show(near: point)
+            summoned.insert(ObjectIdentifier(empty.shelf))
             return
         }
         let number = (controllers.map(\.shelf.number).max() ?? 0) + 1
         let controller = ShelfPanelController(shelf: Shelf(number: number), manager: self)
         controllers.append(controller)
         controller.show(near: point)
+        summoned.insert(ObjectIdentifier(controller.shelf))
+    }
+
+    /// 這次拖曳中搖出來的框
+    @ObservationIgnored private var summoned: Set<ObjectIdentifier> = []
+
+    /// 搖出框之後的那次拖曳結束了：檔案沒有放進框（拉開後在別處放開、或按 Esc 取消拖曳）就當作取消，空框收掉。
+    /// 放下的檔案可能還在存檔（瀏覽器的圖片），稍等一下再檢查
+    func shakeDragEnded() {
+        let shelves = summoned
+        summoned.removeAll()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self else { return }
+            for controller in self.controllers where shelves.contains(ObjectIdentifier(controller.shelf)) {
+                let shelf = controller.shelf
+                if shelf.items.isEmpty && shelf.pending == 0 { self.close(shelf) }
+            }
+        }
     }
 
     func close(_ shelf: Shelf) {

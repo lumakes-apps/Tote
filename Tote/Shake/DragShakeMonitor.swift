@@ -8,6 +8,9 @@ import AppKit
 @MainActor
 final class DragShakeMonitor {
     private let onShake: (NSPoint) -> Void
+    private let onDragEnded: () -> Void
+    /// 這次拖曳有沒有搖出框
+    private var didShake = false
     private let dragPasteboard = NSPasteboard(name: .drag)
     private var detector = ShakeDetector()
     private var monitors: [Any] = []
@@ -15,8 +18,9 @@ final class DragShakeMonitor {
     private var changeCountAtMouseDown = 0
     private var isDroppableDrag = false
 
-    init(onShake: @escaping (NSPoint) -> Void) {
+    init(onShake: @escaping (NSPoint) -> Void, onDragEnded: @escaping () -> Void = {}) {
         self.onShake = onShake
+        self.onDragEnded = onDragEnded
     }
 
     func start() {
@@ -35,6 +39,7 @@ final class DragShakeMonitor {
         // 設定裡關掉搖晃就完全不取樣
         guard UserDefaults.standard.bool(forKey: Preferences.shakeEnabled) else { return }
         detector.reset()
+        didShake = false
         ShakeSensitivity.current.configure(&detector)
         isDroppableDrag = false
         changeCountAtMouseDown = dragPasteboard.changeCount
@@ -51,6 +56,10 @@ final class DragShakeMonitor {
         guard NSEvent.pressedMouseButtons & 1 != 0 else {
             timer?.invalidate()
             timer = nil
+            if didShake {
+                didShake = false
+                onDragEnded()
+            }
             return
         }
         if !isDroppableDrag {
@@ -62,6 +71,7 @@ final class DragShakeMonitor {
         }
         let point = NSEvent.mouseLocation
         if detector.feed(x: point.x, at: ProcessInfo.processInfo.systemUptime) {
+            didShake = true
             onShake(point)
         }
     }
