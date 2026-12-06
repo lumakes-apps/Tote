@@ -64,7 +64,8 @@ private struct GeneralSettings: View {
             }
 
             Section {
-                Picker("暫存框背景", selection: $frost) {
+                Picker("暫存框背景", selection: Binding(
+                    get: { ShelfFrost.current(frost).rawValue }, set: { frost = $0 })) {
                     ForEach(ShelfFrost.allCases) { Text($0.title).tag($0.rawValue) }
                 }
             } header: {

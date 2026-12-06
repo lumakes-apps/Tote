@@ -13,6 +13,7 @@
 		2B4AA48F10F022E13D4F08AB /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B0171DB015717FD8BE9832 /* StatusItemController.swift */; };
 		2E3BBCA8B766462F864B07A8 /* InboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 806AC5CAC4F27DB7D191C199 /* InboxTests.swift */; };
 		32CDAAB185F03FD7CCA44781 /* Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9D0C1168843F8C610124E /* Inbox.swift */; };
+		358E32B25C5057D75609BBF0 /* ShelfBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D1D24036971872D4CBA86A4 /* ShelfBackground.swift */; };
 		39501968E9020F68E4B85921 /* PDFActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B18664C1BBDEB7D87C5966E /* PDFActionTests.swift */; };
 		3EAED52ED967FB3197991687 /* ActionMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD5DD20E1D6622E380DC4A21 /* ActionMenu.swift */; };
 		4476F6C1D230DE398DBF720B /* DragShakeMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E062CB85EF47B1EC080958AC /* DragShakeMonitor.swift */; };
@@ -65,6 +66,7 @@
 		253D1772EDA3984BB09BEB51 /* ShelfManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfManager.swift; sourceTree = "<group>"; };
 		27F56F153FDF926118646D6F /* TileDropTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileDropTests.swift; sourceTree = "<group>"; };
 		28BD6FE3D7A83DF1D5A660D8 /* ShakeDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeDetectorTests.swift; sourceTree = "<group>"; };
+		2D1D24036971872D4CBA86A4 /* ShelfBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfBackground.swift; sourceTree = "<group>"; };
 		385B9EDC0AFB9F3CD0932637 /* Tote.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tote.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3FC5DDC1A889EC292B785219 /* AppKitBridges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppKitBridges.swift; sourceTree = "<group>"; };
 		4B18664C1BBDEB7D87C5966E /* PDFActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFActionTests.swift; sourceTree = "<group>"; };
@@ -122,6 +124,7 @@
 				AEC9D0C1168843F8C610124E /* Inbox.swift */,
 				9BAC4E8BEEEAAFBB0D99D1CC /* QuickLook.swift */,
 				54C51F9350259ECB929FFE42 /* Shelf.swift */,
+				2D1D24036971872D4CBA86A4 /* ShelfBackground.swift */,
 				5F38454AA19FDA6CF1E30D82 /* ShelfHistory.swift */,
 				253D1772EDA3984BB09BEB51 /* ShelfManager.swift */,
 				4DB563285A36D1BDB863EB95 /* ShelfPanel.swift */,
@@ -332,6 +335,7 @@
 				6AFDE16B6D5DC109EAFB423D /* ShakeDetector.swift in Sources */,
 				C9D147B874CB7D76CABA036A /* ShareActions.swift in Sources */,
 				E504BC6D4C6C47DC733C776B /* Shelf.swift in Sources */,
+				358E32B25C5057D75609BBF0 /* ShelfBackground.swift in Sources */,
 				4EFDFB2005B66A63B1DA56F8 /* ShelfHistory.swift in Sources */,
 				5248170D3403A67351EB508D /* ShelfManager.swift in Sources */,
 				EC8A24DBFA8D6DC44BD1CCF4 /* ShelfPanel.swift in Sources */,

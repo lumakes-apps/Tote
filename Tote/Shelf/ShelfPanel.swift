@@ -1,4 +1,5 @@
 import AppKit
+import os
 import Quartz
 import SwiftUI
 
@@ -202,6 +203,10 @@ final class ShelfPanelController {
     func focus() {
         NSApp.activate()
         panel.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [panel] in
+            Logger(subsystem: "com.lumakes.tote", category: "Debug")
+                .notice("shelf panel isKey=\(panel.isKeyWindow, privacy: .public) appActive=\(NSApp.isActive, privacy: .public)")
+        }
     }
 
     private func escape() {

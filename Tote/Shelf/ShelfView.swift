@@ -9,6 +9,15 @@ struct ShelfView: View {
     @State private var hovering = false
     @AppStorage(Preferences.shelfFrost) private var frost = ShelfFrost.standard.rawValue
 
+    /// 開發時用 -ToteDebugMaterial 比較不同材質；正式版用 popover
+    private static var debugMaterial: NSVisualEffectView.Material {
+        #if DEBUG
+        let raw = UserDefaults.standard.integer(forKey: "ToteDebugMaterial")
+        if raw > 0, let material = NSVisualEffectView.Material(rawValue: raw) { return material }
+        #endif
+        return .popover
+    }
+
     private static let columns = 4
     private static let cellWidth: CGFloat = 76
     /// ItemCell 的實際高度：上下 4 + 縮圖 56 + 間距 4 + 檔名 30
@@ -22,10 +31,18 @@ struct ShelfView: View {
         Group {
             if shelf.isExpanded { expanded } else { collapsed }
         }
-        // 玻璃底下鋪一層半透明的視窗底色：作用中的視窗玻璃會比較透，背景花的時候（例如插畫桌布）
-        // 文字會糊掉；有這層打底，作用中、非作用中都維持一定的霧面程度，字一直讀得清楚
-        .glassEffect(.regular.tint(Color(nsColor: .windowBackgroundColor)
-            .opacity((ShelfFrost(rawValue: frost) ?? .standard).tintOpacity)), in: .rect(cornerRadius: 24))
+        // 霧面背景：狀態固定，點進去、滑過都不會變（見 ShelfBackground）。
+        // 上面再鋪一層半透明的視窗底色，霧面程度由設定決定
+        .background {
+            let level = ShelfFrost.current(frost)
+            ZStack {
+                ShelfBackground(material: Self.debugMaterial)
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(Color(nsColor: .windowBackgroundColor).opacity(level.fill))
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(.black.opacity(level.shade))
+            }
+        }
         // 視窗本身不畫系統陰影（見 ShelfPanel），改由這裡畫貼著圓角形狀的陰影；
         // 半徑 + 位移小於外圍留白 14，不會被視窗邊緣切掉
         .background {

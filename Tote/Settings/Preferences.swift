@@ -50,26 +50,34 @@ enum ShakeSensitivity: String, CaseIterable, Identifiable {
     }
 }
 
-/// 暫存框玻璃的霧面程度：玻璃底下鋪多少視窗底色。
-/// 作用中的視窗玻璃比較透，背景花的時候字會糊，所以預設就有一定的霧面
+/// 暫存框背景的霧面程度。背景是狀態固定的系統霧面材質，上面再疊：
+/// - 一層很淡的黑：調成淺灰色調（和原本 Liquid Glass 沒點進去時一樣，實測約 234 灰）
+/// - 霧面時再加一層視窗底色，背景透出來的更少
 enum ShelfFrost: String, CaseIterable, Identifiable {
-    case clear, standard, frosted
+    case standard, frosted
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .clear: "通透（看得到背後，字可能比較糊）"
-        case .standard: "標準"
-        case .frosted: "霧面（字最清楚）"
+        case .standard: "標準（淡灰霧面）"
+        case .frosted: "霧面（背後透出更少，字最清楚）"
         }
     }
 
-    var tintOpacity: Double {
+    /// 舊版存過的「通透」等值，一律當成標準
+    static func current(_ raw: String) -> ShelfFrost {
+        ShelfFrost(rawValue: raw) ?? .standard
+    }
+
+    /// 調灰色調的黑色疊層
+    var shade: Double { 0.05 }
+
+    /// 額外鋪的視窗底色
+    var fill: Double {
         switch self {
-        case .clear: 0.15
-        case .standard: 0.5
-        case .frosted: 0.8
+        case .standard: 0
+        case .frosted: 0.5
         }
     }
 }
