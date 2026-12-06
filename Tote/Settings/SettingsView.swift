@@ -27,6 +27,7 @@ struct SettingsView: View {
                 }
             }
             .navigationSplitViewColumnWidth(190)
+            // 設定視窗不需要收起側邊欄；留著按鈕會多佔一整列工具列
             .toolbar(removing: .sidebarToggle)
         } detail: {
             switch page {

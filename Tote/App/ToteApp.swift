@@ -5,8 +5,11 @@ struct ToteApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        // 選單列圖示由 AppDelegate 用 NSStatusItem 建立；SwiftUI 這邊只需要一個空場景
-        Settings { EmptyView() }
+        // 選單列圖示由 AppDelegate 用 NSStatusItem 建立。
+        // 設定視窗用 SwiftUI 標準的 Settings 場景：工具列、標題、捲動邊緣效果都由系統處理
+        Settings {
+            SettingsView(cleanInbox: { appDelegate.cleanInbox() })
+        }
     }
 }
 
@@ -56,26 +59,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: 設定視窗
 
-    /// 自己管理設定視窗，不用 SwiftUI 的 Settings 場景：
-    /// 那個只能從 SwiftUI 的 openSettings 開，AppKit 這邊（重新打開 App 時）叫不到
-    private var settingsWindow: NSWindow?
-
+    /// 打開 SwiftUI 的 Settings 場景。
+    ///
+    /// SwiftUI 只開放從 View 裡用 openSettings／SettingsLink 打開它，AppKit 這邊叫不到；
+    /// 但 SwiftUI 會在 App 選單放一個「設定…」（⌘,）項目。Tote 沒有 Dock 圖示、選單看不到，
+    /// 不過選單項目還在，觸發它就會走 SwiftUI 自己的流程打開設定視窗。
     func showSettings() {
-        if settingsWindow == nil {
-            let root = SettingsView(cleanInbox: { [weak self] in self?.cleanInbox() ?? 0 })
-            let window = NSWindow(contentViewController: NSHostingController(rootView: root))
-            window.title = "Tote 設定"
-            // 標準的設定視窗：有工具列（統一樣式），內容捲到標題列底下時系統會處理邊緣效果，
-            // 不會和標題重疊
-            window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
-            window.toolbar = NSToolbar(identifier: "Settings")
-            window.toolbarStyle = .unified
-            window.isReleasedWhenClosed = false
-            window.center()
-            settingsWindow = window
-        }
         // 沒有 Dock 圖示的 App 要先叫到前面，視窗才不會開在其他視窗後面
         NSApp.activate()
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        guard let item = Self.settingsMenuItem(in: NSApp.mainMenu),
+              let menu = item.menu
+        else {
+            NSSound.beep()
+            return
+        }
+        menu.performActionForItem(at: menu.index(of: item))
+    }
+
+    private static func settingsMenuItem(in menu: NSMenu?) -> NSMenuItem? {
+        for item in menu?.items ?? [] {
+            if item.keyEquivalent == ",", item.keyEquivalentModifierMask == .command, item.action != nil {
+                return item
+            }
+            if let found = settingsMenuItem(in: item.submenu) { return found }
+        }
+        return nil
     }
 }
