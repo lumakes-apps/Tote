@@ -159,6 +159,8 @@ enum ActionRegistry {
         UpscaleImageAction(),
         RemoveBackgroundAction(),
         RecognizeTextAction(),
+        MergePDFAction(),
+        PDFToImagesAction(),
     ]
 
     /// 對這些檔案全部適用、而且沒被關掉的動作

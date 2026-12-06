@@ -147,6 +147,8 @@ struct ShelfView: View {
             .frame(height: min(contentHeight, Self.maxGridHeight))
             .scrollDisabled(!scrolls)
             .scrollIndicators(scrolls ? .automatic : .never)
+
+            ActionBar(shelf: shelf, manager: manager)
         }
         .padding(.horizontal, Self.edgeInset)
         .padding(.top, 14)
@@ -174,7 +176,11 @@ private struct ItemCell: View {
                         onClick: {
                             shelf.select(item.id, extending: NSEvent.modifierFlags.contains(.command))
                         },
-                        menu: { manager.actionMenu(for: [item.id], in: shelf) }
+                        // 和 Finder 一樣：在已選取的項目上按右鍵，處理整個選取範圍
+                        menu: {
+                            let ids = shelf.selection.contains(item.id) ? shelf.selection : [item.id]
+                            return manager.actionMenu(for: ids, in: shelf)
+                        }
                     )
                 }
             Text(item.url.lastPathComponent)
@@ -341,5 +347,67 @@ private struct NoticeView: View {
             .padding(.horizontal, 10).padding(.vertical, 4)
             .background(.regularMaterial, in: .capsule)
             .transition(.opacity.combined(with: .scale(scale: 0.9)))
+    }
+}
+
+// MARK: - 動作列
+
+/// 展開時底部的動作列：對選取的項目（沒選就是全部）列出適用的動作
+private struct ActionBar: View {
+    let shelf: Shelf
+    let manager: ShelfManager
+
+    var body: some View {
+        let ids = shelf.targetIDs
+        let urls = shelf.items.filter { ids.contains($0.id) }.map(\.url)
+        let actions = ActionRegistry.actions(for: urls)
+        HStack(spacing: 6) {
+            Text(shelf.selection.isEmpty ? "全部 \(urls.count) 個" : "已選 \(urls.count) 個")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Spacer()
+            if actions.isEmpty {
+                Text("沒有適用的動作").font(.caption).foregroundStyle(.tertiary)
+            }
+            ForEach(actions, id: \.id) { action in
+                let choices = action.choices(for: urls)
+                Group {
+                    if choices.isEmpty {
+                        Button { manager.run(action, choice: nil, on: ids, in: shelf) } label: {
+                            ActionBarIcon(symbol: action.icon)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Menu {
+                            ForEach(choices) { choice in
+                                Button(choice.title) { manager.run(action, choice: choice, on: ids, in: shelf) }
+                            }
+                        } label: {
+                            ActionBarIcon(symbol: action.icon)
+                        }
+                        .menuStyle(.button)
+                        .buttonStyle(.plain)
+                        .menuIndicator(.hidden)
+                        .fixedSize()
+                    }
+                }
+                .help(action.name)
+            }
+        }
+        .padding(.top, 2)
+    }
+}
+
+private struct ActionBarIcon: View {
+    let symbol: String
+    @State private var hovering = false
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 13, weight: .medium))
+            .frame(width: 30, height: 26)
+            .background(hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.quinary), in: .rect(cornerRadius: 7))
+            .contentShape(.rect)
+            .onHover { hovering = $0 }
     }
 }

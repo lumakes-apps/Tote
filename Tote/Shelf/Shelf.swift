@@ -38,6 +38,12 @@ final class Shelf: Identifiable {
         }
     }
 
+    /// 動作要處理的項目：有選取就是選取的，沒有就是全部
+    var targetIDs: Set<UUID> {
+        let selected = selection.intersection(items.map(\.id))
+        return selected.isEmpty ? Set(items.map(\.id)) : selected
+    }
+
     /// 空白鍵要預覽的檔案：有選取就預覽選取的，沒有就全部
     var previewURLs: [URL] {
         let selected = items.filter { selection.contains($0.id) }
