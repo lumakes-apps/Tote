@@ -23,6 +23,7 @@
 		496858B7BDF20727EAB5B4E0 /* DropPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D407FB6A1D23FCE828A279 /* DropPayload.swift */; };
 		4EFDFB2005B66A63B1DA56F8 /* ShelfHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F38454AA19FDA6CF1E30D82 /* ShelfHistory.swift */; };
 		5248170D3403A67351EB508D /* ShelfManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 253D1772EDA3984BB09BEB51 /* ShelfManager.swift */; };
+		5E454C7E6D8A2FE69B5304A2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FD140EA17ED9F411182677EC /* Assets.xcassets */; };
 		62588A384116519451D9E188 /* RemoveBackgroundAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4992514BE94DB36A2B7AD32 /* RemoveBackgroundAction.swift */; };
 		6AFDE16B6D5DC109EAFB423D /* ShakeDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = B611FB488E5ABD2EAA9B2020 /* ShakeDetector.swift */; };
 		78571F5BB1ABDE02F916163E /* UpscaleImageAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13E25511F38B8165EBC4962D /* UpscaleImageAction.swift */; };
@@ -32,6 +33,7 @@
 		94EE97BFA75C9FCD0D8E4F33 /* AppKitBridges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC5DDC1A889EC292B785219 /* AppKitBridges.swift */; };
 		9E8D8440F86CC78FBD87BD9C /* UpscaleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE5432D48664C04B5C34D26 /* UpscaleTests.swift */; };
 		A9D2F6FF43003F4A336DFC7D /* ExternalToolsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA9BD8D29AD001F3BA65EEE /* ExternalToolsTests.swift */; };
+		AB06E6A27E87A9B0BA3E9E61 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 428128C343BCBDEAF9F0F28F /* Brand.swift */; };
 		AD79A79D70B7F48528C8DCF8 /* FileWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A304AE06CCACB06A1984123 /* FileWatcher.swift */; };
 		AF41EF492EAC60726A46A63C /* QuickLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BAC4E8BEEEAAFBB0D99D1CC /* QuickLook.swift */; };
 		B1EC04DABFCC6BD62E96D321 /* ActionSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 785C4ED5B56CDA328F6E98C8 /* ActionSettingsView.swift */; };
@@ -77,6 +79,7 @@
 		385B9EDC0AFB9F3CD0932637 /* Tote.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tote.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A304AE06CCACB06A1984123 /* FileWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileWatcher.swift; sourceTree = "<group>"; };
 		3FC5DDC1A889EC292B785219 /* AppKitBridges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppKitBridges.swift; sourceTree = "<group>"; };
+		428128C343BCBDEAF9F0F28F /* Brand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
 		4B18664C1BBDEB7D87C5966E /* PDFActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFActionTests.swift; sourceTree = "<group>"; };
 		4DB563285A36D1BDB863EB95 /* ShelfPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfPanel.swift; sourceTree = "<group>"; };
 		4FC1A0A626FAEC12BA40741F /* CompressImageAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompressImageAction.swift; sourceTree = "<group>"; };
@@ -116,6 +119,7 @@
 		E891159FF3CB1A04B318473E /* CompressImageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompressImageTests.swift; sourceTree = "<group>"; };
 		EEA9BD8D29AD001F3BA65EEE /* ExternalToolsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalToolsTests.swift; sourceTree = "<group>"; };
 		F5D1428AF27696616D9A2605 /* PDFActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFActions.swift; sourceTree = "<group>"; };
+		FD140EA17ED9F411182677EC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -192,6 +196,7 @@
 		825F230BD97877F8474734FF /* App */ = {
 			isa = PBXGroup;
 			children = (
+				428128C343BCBDEAF9F0F28F /* Brand.swift */,
 				83B0171DB015717FD8BE9832 /* StatusItemController.swift */,
 				D05382FB106EA9D19B42321C /* ToteApp.swift */,
 			);
@@ -213,6 +218,7 @@
 			isa = PBXGroup;
 			children = (
 				81E5E5897FD8D7948AEF6955 /* AppIcon.icon */,
+				FD140EA17ED9F411182677EC /* Assets.xcassets */,
 				2257DDD7DC2CF4C149D0ADB5 /* Info.plist */,
 				C0E677DFF18FEEC33464D8C6 /* Tote.entitlements */,
 				905A3454460A9F2F67BE3FC0 /* Actions */,
@@ -334,6 +340,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4140B7247A6BC41F31D06AB2 /* AppIcon.icon in Resources */,
+				5E454C7E6D8A2FE69B5304A2 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -347,6 +354,7 @@
 				3EAED52ED967FB3197991687 /* ActionMenu.swift in Sources */,
 				B1EC04DABFCC6BD62E96D321 /* ActionSettingsView.swift in Sources */,
 				94EE97BFA75C9FCD0D8E4F33 /* AppKitBridges.swift in Sources */,
+				AB06E6A27E87A9B0BA3E9E61 /* Brand.swift in Sources */,
 				B2EAB1B563FC1A3839A00616 /* ChildProcess.swift in Sources */,
 				063375C23E3BDD4352A23C60 /* CompressImageAction.swift in Sources */,
 				83BD37D2562702029463B060 /* ConvertImageAction.swift in Sources */,
@@ -432,6 +440,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Tote/Tote.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
@@ -590,6 +599,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Tote/Tote.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;

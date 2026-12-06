@@ -97,7 +97,7 @@ private struct ActionOverviewRow: View {
             }
             Spacer()
             if !action.settings.isEmpty {
-                Button("設定…", action: open).buttonStyle(.link)
+                Button("設定…", action: open).buttonStyle(.link).foregroundStyle(Brand.accent)
             }
             Toggle("", isOn: $enabled).labelsHidden().toggleStyle(.switch)
         }
@@ -261,9 +261,9 @@ private struct ActionIcon: View {
     var body: some View {
         Image(systemName: action.icon)
             .font(.system(size: size * 0.5, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Brand.ink)
             .frame(width: size, height: size)
-            .background(.tint, in: .rect(cornerRadius: size * 0.25))
+            .background(Brand.fill, in: .rect(cornerRadius: size * 0.25))
     }
 }
 

@@ -56,7 +56,7 @@ struct ShelfView: View {
         }
         .overlay {
             if shelf.isTargeted {
-                RoundedRectangle(cornerRadius: 24).strokeBorder(.tint, lineWidth: 3)
+                RoundedRectangle(cornerRadius: 24).strokeBorder(Brand.macaronDeep, lineWidth: 3)
             }
         }
         .overlay(alignment: .top) {
@@ -89,7 +89,7 @@ struct ShelfView: View {
                         Text("放這裡").font(.callout)
                     }
                 }
-                .foregroundStyle(shelf.isTargeted ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .foregroundStyle(shelf.isTargeted ? AnyShapeStyle(Brand.accent) : AnyShapeStyle(.secondary))
                 .frame(width: 96, height: 96)
                 .overlay {
                     RoundedRectangle(cornerRadius: 16)
@@ -206,7 +206,7 @@ private struct ItemCell: View {
             Thumbnail(url: item.url)
                 .padding(4)
                 .background(
-                    .primary.opacity(isSelected ? 0.13 : hovering ? 0.06 : 0),
+                    isSelected ? AnyShapeStyle(Brand.wash) : AnyShapeStyle(.primary.opacity(hovering ? 0.06 : 0)),
                     in: .rect(cornerRadius: 8, style: .continuous)
                 )
                 .overlay {
@@ -229,10 +229,10 @@ private struct ItemCell: View {
                 .lineLimit(2)
                 .truncationMode(.middle)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                .foregroundStyle(isSelected ? AnyShapeStyle(Brand.ink) : AnyShapeStyle(.primary))
                 .padding(.horizontal, isSelected ? 4 : 0)
                 .padding(.vertical, isSelected ? 1 : 0)
-                .background(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear),
+                .background(isSelected ? AnyShapeStyle(Brand.fill) : AnyShapeStyle(.clear),
                             in: .rect(cornerRadius: 4, style: .continuous))
                 .frame(maxWidth: 76)
                 .frame(height: 30, alignment: .top)
@@ -272,10 +272,10 @@ private struct CountBadge: View {
     var body: some View {
         Text("\(count)")
             .font(.caption.weight(.semibold).monospacedDigit())
-            .foregroundStyle(.white)
+            .foregroundStyle(Brand.ink)
             .padding(.horizontal, 6)
             .frame(minWidth: 22, minHeight: 22)
-            .background(.tint, in: .capsule)
+            .background(Brand.fill, in: .capsule)
     }
 }
 
@@ -562,9 +562,9 @@ private struct ActionTile: View {
         .opacity(isDimmed && !isDropTarget ? 0.4 : 1)
         .frame(maxWidth: .infinity)
         .frame(height: 46)
-        .foregroundStyle(isDropTarget ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+        .foregroundStyle(isDropTarget ? AnyShapeStyle(Brand.ink) : AnyShapeStyle(.primary))
         .background(
-            isDropTarget ? AnyShapeStyle(.tint)
+            isDropTarget ? AnyShapeStyle(Brand.fill)
                 : hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.quinary),
             in: .rect(cornerRadius: 9)
         )

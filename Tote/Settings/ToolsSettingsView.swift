@@ -16,7 +16,7 @@ struct ToolsSettings: View {
                         CommandRow(command: ExternalTools.installCommand(for: missing), copied: $copied)
                     } else {
                         LabeledContent("需要先安裝 Homebrew") {
-                            Link("前往 brew.sh", destination: URL(string: "https://brew.sh")!)
+                            Link("前往 brew.sh", destination: URL(string: "https://brew.sh")!).foregroundStyle(Brand.accent)
                         }
                     }
                 } header: {
@@ -85,8 +85,9 @@ private struct ToolRow: View {
             if let location {
                 Button("在 Finder 中顯示") { NSWorkspace.shared.activateFileViewerSelecting([location]) }
                     .buttonStyle(.link)
+                    .foregroundStyle(Brand.accent)
             } else {
-                Link("官方網站", destination: tool.website)
+                Link("官方網站", destination: tool.website).foregroundStyle(Brand.accent)
             }
         }
         .padding(.vertical, 2)

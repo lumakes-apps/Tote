@@ -36,6 +36,8 @@ targets:
         PRODUCT_NAME: Tote
         # Icon Composer 格式的圖示（Tote/AppIcon.icon），可用 Xcode 內附的 Icon Composer 打開微調
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # 主色調：粉色系（Tote/Assets.xcassets/AccentColor）。系統強調色設為「多彩」時，開關、選取列等系統元件也用它
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SWIFT_VERSION: "6.0"
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic

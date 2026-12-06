@@ -36,6 +36,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         cleanupTimer = timer
 
         #if DEBUG
+        // -ToteDebugAppearance light|dark：截圖比較淺色／深色模式
+        switch UserDefaults.standard.string(forKey: "ToteDebugAppearance") {
+        case "light": NSApp.appearance = NSAppearance(named: .aqua)
+        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        default: break
+        }
         // 開發用：啟動時直接開一個展開的暫存框，方便截圖檢查畫面
         // 用法：open Tote.app --args -ToteDebugShelf '("/path/a.png", "/path/b.pdf")'
         if let paths = UserDefaults.standard.stringArray(forKey: "ToteDebugShelf") {
@@ -43,6 +49,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // -ToteDebugSelect YES：選取第一個檔案
             if UserDefaults.standard.bool(forKey: "ToteDebugSelect"), let first = shelf.items.first {
                 shelf.select(first.id, extending: false)
+            }
+            // -ToteDebugDropTile image.compress：假裝檔案正拖在這個動作圖塊上
+            if let tile = UserDefaults.standard.string(forKey: "ToteDebugDropTile") {
+                shelf.dropTile = tile
+            }
+            // -ToteDebugCollapsed YES：收合（看數量徽章）
+            if UserDefaults.standard.bool(forKey: "ToteDebugCollapsed") {
+                shelf.isExpanded = false
             }
             // -ToteDebugKey YES：開成作用中的視窗
             if UserDefaults.standard.bool(forKey: "ToteDebugKey") {
