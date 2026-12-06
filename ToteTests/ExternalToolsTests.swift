@@ -9,8 +9,8 @@ struct ExternalToolsTests {
 
     @Test("一次安裝的指令：一般套件和 App 分兩段")
     func combinedCommand() throws {
-        let command = ExternalTools.installCommand(for: [try tool("mozjpeg"), try tool("upscayl"), try tool("cwebp"), try tool("shottr")])
-        #expect(command == "brew install mozjpeg webp && brew install --cask upscayl shottr")
+        let command = ExternalTools.installCommand(for: [try tool("mozjpeg"), try tool("upscayl"), try tool("cwebp"), try tool("localsend")])
+        #expect(command == "brew install mozjpeg webp && brew install --cask upscayl localsend")
         #expect(ExternalTools.installCommand(for: [try tool("oxipng")]) == "brew install oxipng")
         #expect(ExternalTools.installCommand(for: [try tool("localsend")]) == "brew install --cask localsend")
     }

@@ -106,25 +106,40 @@ struct LocalizationTests {
     }
 }
 
-struct OpenInAppTests {
-    private let folder = FileManager.default.temporaryDirectory.appending(path: "tote-open-\(UUID().uuidString)")
+struct EditImageTests {
+    private let folder = FileManager.default.temporaryDirectory.appending(path: "tote-edit-\(UUID().uuidString)")
 
-    @Test("Shottr：PNG 開原檔，HEIC 先轉 PNG 副本；非圖片不適用")
-    func shottrPreparesFiles() throws {
+    @Test("找到的編輯器：有預覽程式，排除 QuickTime、ColorSync 這類不是修圖的 App")
+    func listsEditors() {
+        let ids = EditImageAction.editors(for: []).map(\.bundleID)
+        #expect(ids.contains("com.apple.Preview"))
+        #expect(!ids.contains("com.apple.QuickTimePlayerX"))
+        #expect(!ids.contains("com.apple.ColorSyncUtility"))
+        #expect(Set(ids).count == ids.count)
+    }
+
+    @Test("App 能開的格式開原檔，開不了的先轉 PNG 副本；非圖片不適用")
+    func preparesFiles() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let png = folder.appending(path: "shot.png")
         try Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")!.write(to: png)
         let heic = URL(fileURLWithPath: "/Library/User Pictures/Animals/Owl.heic")
-
-        let action = OpenInAppAction.shottr
+        let action = EditImageAction()
         #expect(action.accepts([png, heic]))
         #expect(!action.accepts([URL(fileURLWithPath: "/System/Library/CoreServices/SystemVersion.plist")]))
 
-        let prepared = try action.prepare([png, heic])
-        defer { prepared.converted.forEach { try? FileManager.default.removeItem(at: $0.deletingLastPathComponent()) } }
-        #expect(prepared.toOpen.first == png)
-        #expect(prepared.converted.map(\.lastPathComponent) == ["Owl.png"])
-        #expect(prepared.toOpen.last == prepared.converted.first)
+        // 預覽程式兩種都能開：不轉檔
+        let preview = URL(fileURLWithPath: "/System/Applications/Preview.app")
+        let direct = try action.prepare([png, heic], for: preview)
+        #expect(direct.toOpen == [png, heic])
+        #expect(direct.converted.isEmpty)
+
+        // 計算機開不了圖片：兩個都轉成 PNG 副本
+        let calculator = URL(fileURLWithPath: "/System/Applications/Calculator.app")
+        let converted = try action.prepare([heic], for: calculator)
+        defer { converted.converted.forEach { try? FileManager.default.removeItem(at: $0.deletingLastPathComponent()) } }
+        #expect(converted.converted.map(\.lastPathComponent) == ["Owl.png"])
+        #expect(converted.toOpen == converted.converted)
     }
 }

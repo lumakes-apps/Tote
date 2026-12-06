@@ -47,10 +47,6 @@ enum ExternalTools {
             purpose: "用它內附的 AI 模型放大圖片", requiredBy: ["image.upscale"],
             brew: "--cask upscayl", website: URL(string: "https://upscayl.org")!),
         ExternalTool(
-            id: "shottr", name: "Shottr", kind: .app(bundleID: OpenInAppAction.shottr.bundleID),
-            purpose: "標註、打馬賽克、加文字", requiredBy: [OpenInAppAction.shottr.id],
-            brew: "--cask shottr", website: URL(string: "https://shottr.cc")!),
-        ExternalTool(
             id: "blip", name: "Blip", kind: .app(bundleID: "net.blip.macos"),
             purpose: "把檔案傳到你的其他裝置，不限距離", requiredBy: [ShareAction.blip.id],
             brew: "--cask blip", website: URL(string: "https://blip.net")!),

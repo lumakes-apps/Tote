@@ -220,7 +220,7 @@ enum ActionRegistry {
         UpscaleImageAction(),
         RemoveBackgroundAction(),
         RecognizeTextAction(),
-        OpenInAppAction.shottr,
+        EditImageAction(),
         MergePDFAction(),
         PDFToImagesAction(),
         // 通用：任何檔案都能用的傳送
