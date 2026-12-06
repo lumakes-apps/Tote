@@ -30,7 +30,8 @@ struct ShelfView: View {
         .overlay(alignment: .top) {
             if !shelf.isExpanded { TitleTab(number: shelf.number).offset(y: -11) }
         }
-        .scaleEffect(shelf.isTargeted ? 1.04 : 1)
+        // 只有收合時放大回饋；展開時不放大，動作列圖塊的位置才和拖放判斷一致
+        .scaleEffect(shelf.isTargeted && !shelf.isExpanded ? 1.04 : 1)
         .padding(14)
         .fixedSize()
         .onHover { hovering = $0 }
@@ -381,9 +382,10 @@ private struct ActionBar: View {
             } else {
                 HStack(spacing: 6) {
                     ForEach(visible, id: \.id) { action in
-                        ActionTileButton(action: action, urls: urls) { choice in
+                        ActionTileButton(action: action, urls: urls, isDropTarget: shelf.dropTile == action.id) { choice in
                             manager.run(action, choice: choice, on: ids, in: shelf)
                         }
+                        .tileDropTarget(action.id, actions: [action.id], in: shelf)
                     }
                     if !overflow.isEmpty {
                         Menu {
@@ -393,10 +395,11 @@ private struct ActionBar: View {
                                 }
                             }
                         } label: {
-                            ActionTile(symbol: "ellipsis", title: "更多")
+                            ActionTile(symbol: "ellipsis", title: "更多", isDropTarget: shelf.dropTile == "more")
                         }
                         .tileMenuStyle()
                         .help(overflow.map(\.name).joined(separator: "、"))
+                        .tileDropTarget("more", actions: overflow.map(\.id), in: shelf)
                     }
                     if !shares.isEmpty {
                         Menu {
@@ -406,15 +409,18 @@ private struct ActionBar: View {
                                 }
                             }
                         } label: {
-                            ActionTile(symbol: "square.and.arrow.up", title: "傳送")
+                            ActionTile(symbol: "square.and.arrow.up", title: "傳送", isDropTarget: shelf.dropTile == "share")
                         }
                         .tileMenuStyle()
                         .help(shares.map(\.name).joined(separator: "、"))
+                        .tileDropTarget("share", actions: shares.map(\.id), in: shelf)
                     }
                 }
             }
         }
         .padding(.top, 2)
+        // 收合或關掉時，圖塊就不在畫面上了
+        .onDisappear { shelf.tileTargets.removeAll() }
     }
 }
 
@@ -422,6 +428,7 @@ private struct ActionBar: View {
 private struct ActionTileButton: View {
     let action: any ToteAction
     let urls: [URL]
+    var isDropTarget = false
     let run: (ActionChoice?) -> Void
 
     var body: some View {
@@ -429,7 +436,7 @@ private struct ActionTileButton: View {
         Group {
             if choices.isEmpty {
                 Button { run(nil) } label: {
-                    ActionTile(symbol: action.icon, title: action.shortName)
+                    ActionTile(symbol: action.icon, title: action.shortName, isDropTarget: isDropTarget)
                 }
                 .buttonStyle(.plain)
             } else {
@@ -438,7 +445,7 @@ private struct ActionTileButton: View {
                         Button(choice.title) { run(choice) }
                     }
                 } label: {
-                    ActionTile(symbol: action.icon, title: action.shortName)
+                    ActionTile(symbol: action.icon, title: action.shortName, isDropTarget: isDropTarget)
                 }
                 .tileMenuStyle()
             }
@@ -473,6 +480,8 @@ private struct ActionMenuEntry: View {
 private struct ActionTile: View {
     let symbol: String
     let title: String
+    /// 檔案正被拖到這個圖塊上
+    var isDropTarget = false
     @State private var hovering = false
 
     var body: some View {
@@ -487,13 +496,31 @@ private struct ActionTile: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 46)
-        .background(hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.quinary), in: .rect(cornerRadius: 9))
+        .foregroundStyle(isDropTarget ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+        .background(
+            isDropTarget ? AnyShapeStyle(.tint)
+                : hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.quinary),
+            in: .rect(cornerRadius: 9)
+        )
+        .scaleEffect(isDropTarget ? 1.08 : 1)
+        .animation(.snappy(duration: 0.15), value: isDropTarget)
         .contentShape(.rect)
         .onHover { hovering = $0 }
     }
 }
 
 private extension View {
+    /// 回報圖塊的位置與代表的動作，讓拖曳放下時知道落在哪個圖塊
+    func tileDropTarget(_ id: String, actions: [String], in shelf: Shelf) -> some View {
+        onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            shelf.tileTargets[id, default: TileTarget()].frame = frame
+        }
+        .onChange(of: actions, initial: true) { _, ids in
+            shelf.tileTargets[id, default: TileTarget()].actionIDs = ids
+        }
+        .onDisappear { shelf.tileTargets[id] = nil }
+    }
+
     /// 讓 Menu 看起來和圖塊按鈕一樣（不顯示箭頭、不加系統按鈕外框）
     func tileMenuStyle() -> some View {
         menuStyle(.button)

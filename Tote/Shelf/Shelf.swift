@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import Observation
 
 /// 暫存框裡的一個項目。只記錄原檔路徑，不複製檔案。
@@ -23,6 +24,11 @@ final class Shelf: Identifiable {
     var pending = 0
     /// 正在執行的動作（顯示進度、可以取消）
     var jobs: [ShelfJob] = []
+    /// 動作列圖塊的位置（NSHostingView 座標，左上角為原點），拖曳放下時用來判斷落在哪個圖塊
+    @ObservationIgnored var tileTargets: [String: TileTarget] = [:]
+    /// 拖曳中游標正在哪個圖塊上（畫面高亮用）
+    var dropTile: String?
+
     /// 短暫顯示的提示（例如「已複製 120 字」）
     private(set) var notice: String?
     @ObservationIgnored private var noticeToken = UUID()
@@ -83,4 +89,11 @@ final class ShelfJob: Identifiable {
     func cancel() {
         task?.cancel()
     }
+}
+
+/// 動作列上可以接收拖放的一個圖塊
+struct TileTarget {
+    var frame: CGRect = .zero
+    /// 這個圖塊代表的動作（單一動作一個；「更多」「傳送」是多個）
+    var actionIDs: [String] = []
 }

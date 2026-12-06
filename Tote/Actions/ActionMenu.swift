@@ -32,6 +32,37 @@ enum ActionMenu {
     }
 }
 
+extension ActionMenu {
+    /// 只列指定動作的選單（拖到圖塊上時用）。只有一個動作時，直接列出它的選項。
+    static func make(actions: [any ToteAction], for urls: [URL],
+                     run: @escaping (any ToteAction, ActionChoice?) -> Void) -> NSMenu {
+        let menu = NSMenu()
+        if actions.count == 1, let action = actions.first {
+            let header = NSMenuItem(title: action.name, action: nil, keyEquivalent: "")
+            header.isEnabled = false
+            menu.addItem(header)
+            for choice in action.choices(for: urls) {
+                menu.addItem(ClosureMenuItem(title: choice.title) { run(action, choice) })
+            }
+            return menu
+        }
+        for action in actions {
+            let item = ClosureMenuItem(title: action.name) { run(action, nil) }
+            item.image = NSImage(systemSymbolName: action.icon, accessibilityDescription: nil)
+            let choices = action.choices(for: urls)
+            if !choices.isEmpty {
+                item.action = nil
+                item.submenu = NSMenu()
+                for choice in choices {
+                    item.submenu?.addItem(ClosureMenuItem(title: choice.title) { run(action, choice) })
+                }
+            }
+            menu.addItem(item)
+        }
+        return menu
+    }
+}
+
 /// 用閉包當動作的選單項目
 final class ClosureMenuItem: NSMenuItem {
     private let handler: () -> Void

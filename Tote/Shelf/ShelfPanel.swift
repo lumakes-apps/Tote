@@ -82,8 +82,15 @@ final class ShelfPanel: NSPanel {
 final class ShelfDropView: NSView {
     var onTargetChange: (Bool) -> Void = { _ in }
     var onDrop: (NSPasteboard) -> Bool = { _ in false }
+    /// 動作列圖塊：給一個 SwiftUI 座標（左上角原點），回傳落在哪個圖塊
+    var tileAt: (CGPoint) -> (id: String, target: TileTarget)? = { _ in nil }
+    var onTileHover: (String?) -> Void = { _ in }
+    var onTileDrop: (TileTarget, NSPasteboard, NSPoint) -> Bool = { _, _, _ in false }
+
+    private let content: NSView
 
     init(content: NSView) {
+        self.content = content
         super.init(frame: .zero)
         content.translatesAutoresizingMaskIntoConstraints = false
         addSubview(content)
@@ -98,26 +105,47 @@ final class ShelfDropView: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    /// 視窗座標換成 SwiftUI 的座標（NSHostingView 是翻轉座標，左上角為原點）
+    private func tile(at windowPoint: NSPoint) -> (id: String, target: TileTarget)? {
+        tileAt(content.convert(windowPoint, from: nil))
+    }
+
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
         guard DropPayload.canAccept(sender.draggingPasteboard) else { return [] }
         onTargetChange(true)
+        onTileHover(tile(at: sender.draggingLocation)?.id)
         return .copy
     }
 
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
-        DropPayload.canAccept(sender.draggingPasteboard) ? .copy : []
+        guard DropPayload.canAccept(sender.draggingPasteboard) else { return [] }
+        onTileHover(tile(at: sender.draggingLocation)?.id)
+        return .copy
     }
 
     override func draggingExited(_ sender: NSDraggingInfo?) {
         onTargetChange(false)
+        onTileHover(nil)
     }
 
     override func draggingEnded(_ sender: NSDraggingInfo) {
         onTargetChange(false)
+        onTileHover(nil)
     }
 
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
-        onDrop(sender.draggingPasteboard)
+        if let hit = tile(at: sender.draggingLocation) {
+            return onTileDrop(hit.target, sender.draggingPasteboard, sender.draggingLocation)
+        }
+        return onDrop(sender.draggingPasteboard)
+    }
+
+    /// 在放下的位置跳出選單（等拖曳結束再跳，不然會卡住拖曳流程）
+    func popUp(_ menu: NSMenu, at windowPoint: NSPoint) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            menu.popUp(positioning: nil, at: self.convert(windowPoint, from: nil), in: self)
+        }
     }
 }
 
@@ -136,6 +164,14 @@ final class ShelfPanelController {
         let dropView = ShelfDropView(content: NSHostingView(rootView: root))
         dropView.onTargetChange = { shelf.isTargeted = $0 }
         dropView.onDrop = { [unowned manager] pasteboard in manager.receive(pasteboard, into: shelf) }
+        dropView.tileAt = { point in
+            guard shelf.isExpanded else { return nil }
+            return shelf.tileTargets.first { $0.value.frame.contains(point) }.map { ($0.key, $0.value) }
+        }
+        dropView.onTileHover = { id in if shelf.dropTile != id { shelf.dropTile = id } }
+        dropView.onTileDrop = { [unowned manager, unowned dropView] tile, pasteboard, location in
+            manager.drop(pasteboard, onTile: tile, in: shelf) { menu in dropView.popUp(menu, at: location) }
+        }
         panel.contentView = dropView
         panel.onCancel = { [weak self] in self?.escape() }
         panel.previewURLs = { shelf.previewURLs }

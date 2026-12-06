@@ -6,7 +6,12 @@ import Observation
 @Observable
 final class ShelfManager {
     private(set) var controllers: [ShelfPanelController] = []
-    let history = ShelfHistory()
+    let history: ShelfHistory
+
+    /// `history` 可以換成獨立的儲存位置（測試用，避免動到真正的「最近關閉」）
+    init(history: ShelfHistory = ShelfHistory()) {
+        self.history = history
+    }
 
     /// 目前從暫存框拖出去的項目，用來分辨「移到另一個框」和「拖到外面」
     @ObservationIgnored private var activeDrag: (shelf: Shelf, itemIDs: Set<UUID>)?
@@ -65,19 +70,29 @@ final class ShelfManager {
     }
 
     /// 有東西放進 `target`。回傳是否接受。
-    func receive(_ pasteboard: NSPasteboard, into target: Shelf) -> Bool {
+    /// 有東西放進 `target`。回傳是否接受。
+    /// `received` 在東西真的進到框裡之後呼叫（瀏覽器圖片要等下載完），帶著這些項目的 ID。
+    @discardableResult
+    func receive(_ pasteboard: NSPasteboard, into target: Shelf,
+                 allowSameShelf: Bool = false, received: ((Set<UUID>) -> Void)? = nil) -> Bool {
         if let drag = activeDrag {
-            // 從自己的框拖過來：移動，不新增
-            guard drag.shelf !== target else { return false }
+            activeDragLandedInShelf = true
+            // 從同一個框拖過來：一般放下什麼都不做；拖到圖塊上則直接處理這些項目
+            if drag.shelf === target {
+                guard allowSameShelf else { return false }
+                received?(drag.itemIDs)
+                return true
+            }
+            // 從別的框拖過來：移動，不新增
             let moving = drag.shelf.items.filter { drag.itemIDs.contains($0.id) }
             drag.shelf.items.removeAll { drag.itemIDs.contains($0.id) }
             target.items.append(contentsOf: moving)
-            activeDragLandedInShelf = true
+            received?(Set(moving.map(\.id)))
             return true
         }
         let payload = DropPayload(pasteboard)
         if !payload.fileURLs.isEmpty {
-            add(payload.fileURLs, to: target)
+            received?(add(payload.fileURLs, to: target))
             return true
         }
         guard !payload.isEmpty else { return false }
@@ -86,14 +101,47 @@ final class ShelfManager {
         Task {
             let urls = await payload.resolve()
             target.pending -= 1
-            if urls.isEmpty { NSSound.beep() } else { add(urls, to: target) }
+            if urls.isEmpty { NSSound.beep() } else { received?(add(urls, to: target)) }
         }
         return true
     }
 
-    private func add(_ urls: [URL], to shelf: Shelf) {
+    /// 加進框裡（已經在的不重複加），回傳這些網址對應的項目 ID
+    @discardableResult
+    private func add(_ urls: [URL], to shelf: Shelf) -> Set<UUID> {
         let existing = Set(shelf.items.map(\.url))
-        shelf.items.append(contentsOf: urls.filter { !existing.contains($0) }.map { ShelfItem(url: $0) })
+        var seen = Set<URL>()
+        let new = urls.filter { !existing.contains($0) && seen.insert($0).inserted }.map { ShelfItem(url: $0) }
+        shelf.items.append(contentsOf: new)
+        let wanted = Set(urls)
+        return Set(shelf.items.filter { wanted.contains($0.url) }.map(\.id))
+    }
+
+    /// 檔案拖到動作列的圖塊上：先放進框裡，再執行那個圖塊的動作。
+    /// 需要選擇的（例如轉成哪種格式、「更多」「傳送」）在放下的位置跳出選單。
+    func drop(_ pasteboard: NSPasteboard, onTile tile: TileTarget, in shelf: Shelf,
+              showMenu: @escaping (NSMenu) -> Void) -> Bool {
+        receive(pasteboard, into: shelf, allowSameShelf: true) { [weak self, weak shelf] ids in
+            guard let self, let shelf else { return }
+            let urls = shelf.items.filter { ids.contains($0.id) }.map(\.url)
+            let actions = tile.actionIDs
+                .compactMap { id in ActionRegistry.all.first { $0.id == id } }
+                .filter { $0.accepts(urls) && $0.isAvailable }
+            guard !actions.isEmpty else {
+                NSSound.beep()
+                shelf.show(notice: "這個動作不適用這些檔案")
+                return
+            }
+            if actions.count == 1, actions[0].choices(for: urls).isEmpty {
+                self.run(actions[0], choice: nil, on: ids, in: shelf)
+                return
+            }
+            let menu = ActionMenu.make(actions: actions, for: urls) { [weak self, weak shelf] action, choice in
+                guard let self, let shelf else { return }
+                self.run(action, choice: choice, on: ids, in: shelf)
+            }
+            showMenu(menu)
+        }
     }
 
     // MARK: 動作
