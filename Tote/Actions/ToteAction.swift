@@ -12,6 +12,8 @@ protocol ToteAction: Sendable {
     /// 穩定的識別碼，也是設定值的前綴，例如 "image.convert"
     var id: String { get }
     var name: String { get }
+    /// 動作列圖塊上的短名稱（兩三個字），沒給就用 name
+    var shortName: String { get }
     /// 設定頁上的一句話說明
     var summary: String { get }
     /// SF Symbol 名稱
@@ -54,6 +56,7 @@ struct ActionContext: Sendable {
 }
 
 extension ToteAction {
+    var shortName: String { name }
     var summary: String { "" }
     var settings: [ActionSetting] { [] }
     var isAvailable: Bool { true }

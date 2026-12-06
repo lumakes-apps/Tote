@@ -352,10 +352,15 @@ private struct NoticeView: View {
 
 // MARK: - 動作列
 
-/// 展開時底部的動作列：對選取的項目（沒選就是全部）列出適用的動作
+/// 展開時底部的動作列：對選取的項目（沒選就是全部）列出適用的動作。
+/// 每個動作是「圖示＋短名稱」的圖塊（參考 Dropzone、Finder 快速動作），一眼看得出用途；
+/// 放不下的收進「更多」，傳送類固定收在最後的「傳送」。
 private struct ActionBar: View {
     let shelf: Shelf
     let manager: ShelfManager
+
+    /// 一列最多幾個圖塊
+    private static let slots = 6
 
     var body: some View {
         let ids = shelf.targetIDs
@@ -363,70 +368,136 @@ private struct ActionBar: View {
         let all = ActionRegistry.actions(for: urls)
         let actions = all.filter { $0.group == .process }
         let shares = all.filter { $0.group == .share }
-        HStack(spacing: 6) {
+        let room = Self.slots - (shares.isEmpty ? 0 : 1)
+        let visible = actions.count <= room ? actions : Array(actions.prefix(room - 1))
+        let overflow = Array(actions.dropFirst(visible.count))
+
+        VStack(alignment: .leading, spacing: 6) {
             Text(shelf.selection.isEmpty ? "全部 \(urls.count) 個" : "已選 \(urls.count) 個")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Spacer()
-            if actions.isEmpty {
+            if all.isEmpty {
                 Text("沒有適用的動作").font(.caption).foregroundStyle(.tertiary)
-            }
-            ForEach(actions, id: \.id) { action in
-                let choices = action.choices(for: urls)
-                Group {
-                    if choices.isEmpty {
-                        Button { manager.run(action, choice: nil, on: ids, in: shelf) } label: {
-                            ActionBarIcon(symbol: action.icon)
+            } else {
+                HStack(spacing: 6) {
+                    ForEach(visible, id: \.id) { action in
+                        ActionTileButton(action: action, urls: urls) { choice in
+                            manager.run(action, choice: choice, on: ids, in: shelf)
                         }
-                        .buttonStyle(.plain)
-                    } else {
+                    }
+                    if !overflow.isEmpty {
                         Menu {
-                            ForEach(choices) { choice in
-                                Button(choice.title) { manager.run(action, choice: choice, on: ids, in: shelf) }
+                            ForEach(overflow, id: \.id) { action in
+                                ActionMenuEntry(action: action, urls: urls) { choice in
+                                    manager.run(action, choice: choice, on: ids, in: shelf)
+                                }
                             }
                         } label: {
-                            ActionBarIcon(symbol: action.icon)
+                            ActionTile(symbol: "ellipsis", title: "更多")
                         }
-                        .menuStyle(.button)
-                        .buttonStyle(.plain)
-                        .menuIndicator(.hidden)
-                        .fixedSize()
+                        .tileMenuStyle()
+                        .help(overflow.map(\.name).joined(separator: "、"))
+                    }
+                    if !shares.isEmpty {
+                        Menu {
+                            ForEach(shares, id: \.id) { action in
+                                ActionMenuEntry(action: action, urls: urls) { choice in
+                                    manager.run(action, choice: choice, on: ids, in: shelf)
+                                }
+                            }
+                        } label: {
+                            ActionTile(symbol: "square.and.arrow.up", title: "傳送")
+                        }
+                        .tileMenuStyle()
+                        .help(shares.map(\.name).joined(separator: "、"))
                     }
                 }
-                .help(action.name)
-            }
-            if !shares.isEmpty {
-                // 傳送類收在同一個分享按鈕裡，動作列才不會太擠
-                Menu {
-                    ForEach(shares, id: \.id) { action in
-                        Button { manager.run(action, choice: nil, on: ids, in: shelf) } label: {
-                            Label(action.name, systemImage: action.icon)
-                        }
-                    }
-                } label: {
-                    ActionBarIcon(symbol: "square.and.arrow.up")
-                }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help("傳送")
             }
         }
         .padding(.top, 2)
     }
 }
 
-private struct ActionBarIcon: View {
+/// 一個動作的圖塊：沒有選項直接執行；有選項（例如目標格式）點了跳出選單
+private struct ActionTileButton: View {
+    let action: any ToteAction
+    let urls: [URL]
+    let run: (ActionChoice?) -> Void
+
+    var body: some View {
+        let choices = action.choices(for: urls)
+        Group {
+            if choices.isEmpty {
+                Button { run(nil) } label: {
+                    ActionTile(symbol: action.icon, title: action.shortName)
+                }
+                .buttonStyle(.plain)
+            } else {
+                Menu {
+                    ForEach(choices) { choice in
+                        Button(choice.title) { run(choice) }
+                    }
+                } label: {
+                    ActionTile(symbol: action.icon, title: action.shortName)
+                }
+                .tileMenuStyle()
+            }
+        }
+        .help(action.summary.isEmpty ? action.name : "\(action.name)：\(action.summary)")
+    }
+}
+
+/// 「更多」「傳送」選單裡的一項：圖示＋完整名稱，有選項的變成子選單
+private struct ActionMenuEntry: View {
+    let action: any ToteAction
+    let urls: [URL]
+    let run: (ActionChoice?) -> Void
+
+    var body: some View {
+        let choices = action.choices(for: urls)
+        if choices.isEmpty {
+            Button { run(nil) } label: { Label(action.name, systemImage: action.icon) }
+        } else {
+            Menu {
+                ForEach(choices) { choice in
+                    Button(choice.title) { run(choice) }
+                }
+            } label: {
+                Label(action.name, systemImage: action.icon)
+            }
+        }
+    }
+}
+
+/// 圖示在上、短名稱在下的圖塊
+private struct ActionTile: View {
     let symbol: String
+    let title: String
     @State private var hovering = false
 
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 13, weight: .medium))
-            .frame(width: 30, height: 26)
-            .background(hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.quinary), in: .rect(cornerRadius: 7))
-            .contentShape(.rect)
-            .onHover { hovering = $0 }
+        VStack(spacing: 3) {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .medium))
+                .frame(height: 18)
+            Text(title)
+                .font(.caption2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 46)
+        .background(hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.quinary), in: .rect(cornerRadius: 9))
+        .contentShape(.rect)
+        .onHover { hovering = $0 }
+    }
+}
+
+private extension View {
+    /// 讓 Menu 看起來和圖塊按鈕一樣（不顯示箭頭、不加系統按鈕外框）
+    func tileMenuStyle() -> some View {
+        menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
     }
 }

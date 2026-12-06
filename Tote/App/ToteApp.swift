@@ -34,6 +34,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         RunLoop.main.add(timer, forMode: .common)
         cleanupTimer = timer
 
+        #if DEBUG
+        // 開發用：啟動時直接開一個展開的暫存框，方便截圖檢查畫面
+        // 用法：open Tote.app --args -ToteDebugShelf '("/path/a.png", "/path/b.pdf")'
+        if let paths = UserDefaults.standard.stringArray(forKey: "ToteDebugShelf") {
+            shelves.openShelf(with: paths.map { URL(fileURLWithPath: $0) }, at: NSPoint(x: 400, y: 900), expanded: true)
+        }
+        #endif
+
         let monitor = DragShakeMonitor { [weak self] point in
             self?.shelves.newShelf(at: point)
         }

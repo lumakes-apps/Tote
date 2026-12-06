@@ -47,13 +47,21 @@ final class ShelfManager {
     func reopen(_ id: UUID, at point: NSPoint) -> Bool {
         let urls = history.take(id)
         guard !urls.isEmpty else { return false }
+        openShelf(with: urls, at: point)
+        return true
+    }
+
+    /// 開一個已經放好檔案的暫存框
+    @discardableResult
+    func openShelf(with urls: [URL], at point: NSPoint, expanded: Bool = false) -> Shelf {
         let number = (controllers.map(\.shelf.number).max() ?? 0) + 1
         let shelf = Shelf(number: number)
         shelf.items = urls.map { ShelfItem(url: $0) }
+        shelf.isExpanded = expanded
         let controller = ShelfPanelController(shelf: shelf, manager: self)
         controllers.append(controller)
         controller.show(near: point)
-        return true
+        return shelf
     }
 
     /// 有東西放進 `target`。回傳是否接受。

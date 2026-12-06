@@ -7,6 +7,7 @@ import Vision
 struct RecognizeTextAction: ToteAction {
     let id = "image.recognizeText"
     let name = "辨識文字"
+    let shortName = "辨識文字"
     let summary = "用 macOS 內建的文字辨識讀出圖片裡的文字，複製到剪貼簿或存成文字檔。"
     let icon = "text.viewfinder"
     let acceptedTypes: [UTType] = [.image]

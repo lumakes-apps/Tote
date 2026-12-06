@@ -8,6 +8,7 @@ import Vision
 struct RemoveBackgroundAction: ToteAction {
     let id = "image.removeBackground"
     let name = "去背"
+    let shortName = "去背"
     let summary = "用 macOS 內建的主體辨識去掉背景，輸出透明背景的 PNG，原檔不動。"
     let icon = "person.and.background.dotted"
     let acceptedTypes: [UTType] = [.image]
