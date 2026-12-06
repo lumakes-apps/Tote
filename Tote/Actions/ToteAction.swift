@@ -110,6 +110,10 @@ struct ActionSetting: Sendable {
     let defaultValue: SettingValue
     /// 設定頁上的分組標題（例如「JPEG」「PNG」）；沒給就放在「設定」
     var section: String? = nil
+    /// 控制項下方的小字說明（例如「沒有安裝 Blip」）
+    var note: String? = nil
+    /// 不能用（例如對應的 App 沒裝）：開關顯示關閉、變灰
+    var isDisabled = false
 }
 
 /// 執行時交給插件的設定值（已套用預設值）
@@ -224,9 +228,7 @@ enum ActionRegistry {
         MergePDFAction(),
         PDFToImagesAction(),
         // 通用：任何檔案都能用的傳送
-        ShareAction.airDrop,
-        ShareAction.blip,
-        ShareAction.localSend,
+        SendFilesAction(),
     ]
 
     /// 對這些檔案全部適用、而且沒被關掉的動作

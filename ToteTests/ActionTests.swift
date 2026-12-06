@@ -78,22 +78,38 @@ struct ActionRegistryTests {
     }
 }
 
-struct ShareActionTests {
+struct SendFilesTests {
     private let plist = URL(fileURLWithPath: "/System/Library/CoreServices/SystemVersion.plist")
+    private func isolated() -> UserDefaults { UserDefaults(suiteName: "tote-test-\(UUID().uuidString)")! }
 
-    @Test("AirDrop 是通用動作：任何檔案都適用")
-    func airDropAcceptsAnyFile() {
-        #expect(ShareAction.airDrop.accepts([plist]))
-        #expect(ShareAction.airDrop.isAvailable)
-        let ids = ActionRegistry.actions(for: [plist], defaults: UserDefaults(suiteName: UUID().uuidString)!).map(\.id)
-        #expect(ids.contains("share.airdrop"))
+    @Test("傳送檔案是通用動作：任何檔案都適用，AirDrop 和「其他…」一定能用")
+    func acceptsAnyFile() {
+        let action = SendFilesAction()
+        #expect(action.accepts([plist]))
+        let ids = ActionRegistry.actions(for: [plist], defaults: isolated()).map(\.id)
+        #expect(ids.contains("share.send"))
+        let services = SendFilesAction.enabledServices(defaults: isolated()).map(\.id)
+        #expect(services.contains("airdrop"))
+        #expect(services.contains("other"))
     }
 
-    @Test("設定頁的狀態說明：AirDrop 不需要，第三方 App 會說明找到了沒")
-    func statusMessages() {
-        #expect(ShareAction.airDrop.statusMessage == nil)
-        #expect(ShareAction.blip.statusMessage != nil)
-        #expect(ShareAction.localSend.statusMessage != nil)
+    @Test("關掉的傳送方式不會出現")
+    func toggledOffServiceIsHidden() {
+        let defaults = isolated()
+        let airdrop = SendFilesAction.services[0]
+        defaults.set(false, forKey: ActionSettingsStore.key(SendFilesAction(), ActionSetting(
+            key: SendFilesAction.toggleKey(airdrop), title: "", kind: .toggle, defaultValue: .bool(true))))
+        #expect(!SendFilesAction.enabledServices(defaults: defaults).contains { $0.id == "airdrop" })
+    }
+
+    @Test("沒裝的 App：開關變灰、說明沒有安裝")
+    func uninstalledServiceIsDisabled() {
+        let settings = SendFilesAction().settings
+        for service in SendFilesAction.services {
+            let toggle = settings.first { $0.key == SendFilesAction.toggleKey(service) }
+            #expect(toggle?.isDisabled == !SendFilesAction.isAvailable(service))
+            if toggle?.isDisabled == true { #expect(toggle?.note?.hasPrefix("沒有安裝") == true) }
+        }
     }
 }
 
@@ -102,7 +118,7 @@ struct LocalizationTests {
     func typeNamesAreChinese() {
         let description = ConvertImageAction().typeDescription
         #expect(description != "image", "拿到「\(description)」")
-        #expect(ShareAction.airDrop.typeDescription == "任何檔案")
+        #expect(SendFilesAction().typeDescription == "任何檔案")
     }
 }
 

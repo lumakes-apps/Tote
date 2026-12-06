@@ -456,7 +456,14 @@ private struct ActionBar: View {
                         .help(overflow.map(\.name).joined(separator: "、"))
                         .tileDropTarget("more", actions: overflow.map(\.id), in: shelf)
                     }
-                    if !shares.isEmpty {
+                    if shares.count == 1, let send = shares.first, available.contains(send.id) {
+                        // 只有「傳送檔案」一個：直接用它的選項（AirDrop、Blip…），不用再多一層選單
+                        ActionTileButton(action: send, urls: urls, isDropTarget: shelf.dropTile == "share") { choice in
+                            manager.run(send, choice: choice, on: ids, in: shelf)
+                        }
+                        .tileDropTarget("share", actions: [send.id], in: shelf)
+                    } else if !shares.isEmpty {
+                        // 還有使用者腳本歸在「傳送」：收成一個選單
                         Menu {
                             ForEach(shares, id: \.id) { action in
                                 ActionMenuEntry(action: action, urls: urls, isAvailable: available.contains(action.id),

@@ -69,9 +69,9 @@ struct TileDropTests {
         var menu: NSMenu?
 
         _ = manager.drop(pasteboard(with: try makePNG()),
-                         onTile: TileTarget(actionIDs: ["share.airdrop", "image.compress"]), in: shelf) { menu = $0 }
+                         onTile: TileTarget(actionIDs: ["share.send", "image.compress"]), in: shelf) { menu = $0 }
 
-        #expect(try #require(menu).items.map(\.title) == ["AirDrop", "壓縮圖片"])
+        #expect(try #require(menu).items.map(\.title) == ["傳送檔案", "壓縮圖片"])
     }
 
     @Test("拖到不適用的圖塊：檔案仍放進框，但不執行並提示")

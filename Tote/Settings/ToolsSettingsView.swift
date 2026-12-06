@@ -95,8 +95,10 @@ private struct ToolRow: View {
 
     /// 「給『放大圖片』用：用它內附的 AI 模型放大圖片」
     private var usage: String {
-        let names = tool.requiredBy.compactMap { id in ActionRegistry.builtin.first { $0.id == id }?.name }
-        let prefix = names.isEmpty ? "壓縮圖片" : names.joined(separator: "、")
+        let ids = tool.requiredBy + tool.usedBy
+        let names = ids.compactMap { id in ActionRegistry.builtin.first { $0.id == id }?.name }
+        // 壓縮工具沒有掛在特定動作上（都是選用的），一律是給壓縮圖片用
+        let prefix = names.isEmpty ? CompressImageAction().name : names.joined(separator: "、")
         return "給「\(prefix)」用：\(tool.purpose)"
     }
 }

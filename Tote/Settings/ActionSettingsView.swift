@@ -179,8 +179,12 @@ private struct SettingRow: View {
 
     var body: some View {
         switch (setting.kind, setting.defaultValue) {
+        case (.toggle, _) where setting.isDisabled:
+            // 不能用：顯示關閉、變灰，不動存著的值（之後裝了 App 會回到原本的開關狀態）
+            Toggle(isOn: .constant(false)) { SettingTitle(title: setting.title, note: setting.note) }
+                .disabled(true)
         case (.toggle, .bool(let value)):
-            BoolRow(title: setting.title, storage: AppStorage(wrappedValue: value, key))
+            BoolRow(title: setting.title, note: setting.note, storage: AppStorage(wrappedValue: value, key))
         case (.slider(let range, let step, let percent), .number(let value)):
             SliderRow(title: setting.title, range: range, step: step, percent: percent,
                       storage: AppStorage(wrappedValue: value, key))
@@ -195,15 +199,32 @@ private struct SettingRow: View {
 
 private struct BoolRow: View {
     let title: String
+    var note: String?
     @AppStorage var value: Bool
 
-    init(title: String, storage: AppStorage<Bool>) {
+    init(title: String, note: String? = nil, storage: AppStorage<Bool>) {
         self.title = title
+        self.note = note
         _value = storage
     }
 
     var body: some View {
-        Toggle(title, isOn: $value)
+        Toggle(isOn: $value) { SettingTitle(title: title, note: note) }
+    }
+}
+
+/// 設定項目的名稱，下面可以帶一行小字說明
+private struct SettingTitle: View {
+    let title: String
+    let note: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            if let note {
+                Text(note).font(.caption).foregroundStyle(.secondary)
+            }
+        }
     }
 }
 

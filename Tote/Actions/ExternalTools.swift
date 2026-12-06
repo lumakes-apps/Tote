@@ -15,6 +15,8 @@ struct ExternalTool: Identifiable, Sendable {
     let purpose: String
     /// 沒裝就不能用的動作
     var requiredBy: [String] = []
+    /// 有用到、但沒裝也還能用的動作（只用來在「外部工具」頁說明）
+    var usedBy: [String] = []
     /// `brew install` 後面接的參數，例如 "--cask upscayl"、"mozjpeg"
     let brew: String
     let website: URL
@@ -48,11 +50,11 @@ enum ExternalTools {
             brew: "--cask upscayl", website: URL(string: "https://upscayl.org")!),
         ExternalTool(
             id: "blip", name: "Blip", kind: .app(bundleID: "net.blip.macos"),
-            purpose: "把檔案傳到你的其他裝置，不限距離", requiredBy: [ShareAction.blip.id],
+            purpose: "把檔案傳到你的其他裝置，不限距離", usedBy: [SendFilesAction().id],
             brew: "--cask blip", website: URL(string: "https://blip.net")!),
         ExternalTool(
             id: "localsend", name: "LocalSend", kind: .app(bundleID: "org.localsend.localsendApp"),
-            purpose: "透過區域網路傳到任何平台的裝置", requiredBy: [ShareAction.localSend.id],
+            purpose: "透過區域網路傳到任何平台的裝置", usedBy: [SendFilesAction().id],
             brew: "--cask localsend", website: URL(string: "https://localsend.org")!),
     ] + ImageTool.allCases.map { tool in
         ExternalTool(
