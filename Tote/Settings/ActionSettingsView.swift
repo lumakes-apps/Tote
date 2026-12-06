@@ -24,23 +24,28 @@ struct ActionsOverview: View {
     let open: (String) -> Void
     /// 腳本資料夾變動後重新讀取
     @State private var reload = 0
+    /// 順序變了就重畫
+    @AppStorage(ActionRegistry.orderKey) private var order = ""
 
     var body: some View {
+        let _ = order
         let actions = ActionRegistry.all
+        let builtin = actions.filter { !($0 is ScriptAction) }
+        let scripts = actions.filter { $0 is ScriptAction }
         Form {
             Section {
-                ForEach(actions.filter { !($0 is ScriptAction) }, id: \.id) { action in
+                ForEach(builtin, id: \.id) { action in
                     ActionOverviewRow(action: action, open: { open(action.id) })
                 }
             } header: {
                 Text("內建")
             } footer: {
-                Text("關掉的動作不會出現在暫存框的右鍵選單和動作列。")
+                Text("在左邊「插件」列表上下拖曳可以調整順序：暫存框的動作列和右鍵選單照這個順序排，排在前面的優先放進動作列。關掉的動作不會出現在動作列和右鍵選單。")
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                ForEach(actions.filter { $0 is ScriptAction }, id: \.id) { action in
+                ForEach(scripts, id: \.id) { action in
                     ActionOverviewRow(action: action, open: { open(action.id) })
                 }
                 HStack {

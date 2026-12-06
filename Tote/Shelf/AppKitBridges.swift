@@ -112,15 +112,23 @@ struct Thumbnail: View {
             .scaledToFit()
             .frame(width: size, height: size)
             .task(id: url) {
-                let request = QLThumbnailGenerator.Request(
-                    fileAt: url,
-                    size: CGSize(width: size, height: size),
-                    scale: displayScale,
-                    representationTypes: .thumbnail
-                )
-                if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) {
-                    image = rep.nsImage
+                await load()
+                // 檔案被別的 App 改過（例如在 Shottr 編輯後存檔）就重畫縮圖
+                for await _ in FileWatcher.changes(of: url) {
+                    await load()
                 }
             }
+    }
+
+    private func load() async {
+        let request = QLThumbnailGenerator.Request(
+            fileAt: url,
+            size: CGSize(width: size, height: size),
+            scale: displayScale,
+            representationTypes: .thumbnail
+        )
+        if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) {
+            image = rep.nsImage
+        }
     }
 }

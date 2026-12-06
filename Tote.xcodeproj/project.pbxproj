@@ -10,6 +10,7 @@
 		063375C23E3BDD4352A23C60 /* CompressImageAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC1A0A626FAEC12BA40741F /* CompressImageAction.swift */; };
 		0A733312B5C4E65A28760AA9 /* ScriptAndHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F814D3F8BE828ACD7453D56 /* ScriptAndHistoryTests.swift */; };
 		0CB394963D50AB81E2133DAD /* DropPayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE700CE25A15447BE3945AC3 /* DropPayloadTests.swift */; };
+		146BF9AE1EE63CFBA4E8277C /* OrderAndWatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8EF0EE3572DE210EB16AA4B /* OrderAndWatchTests.swift */; };
 		2B4AA48F10F022E13D4F08AB /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B0171DB015717FD8BE9832 /* StatusItemController.swift */; };
 		2E3BBCA8B766462F864B07A8 /* InboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 806AC5CAC4F27DB7D191C199 /* InboxTests.swift */; };
 		32CDAAB185F03FD7CCA44781 /* Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9D0C1168843F8C610124E /* Inbox.swift */; };
@@ -29,6 +30,7 @@
 		8D48F856ED6B44ACF271935F /* ScriptAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A116D0A1C12896E89D848FE /* ScriptAction.swift */; };
 		94EE97BFA75C9FCD0D8E4F33 /* AppKitBridges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC5DDC1A889EC292B785219 /* AppKitBridges.swift */; };
 		9E8D8440F86CC78FBD87BD9C /* UpscaleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE5432D48664C04B5C34D26 /* UpscaleTests.swift */; };
+		AD79A79D70B7F48528C8DCF8 /* FileWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A304AE06CCACB06A1984123 /* FileWatcher.swift */; };
 		AF41EF492EAC60726A46A63C /* QuickLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BAC4E8BEEEAAFBB0D99D1CC /* QuickLook.swift */; };
 		B1EC04DABFCC6BD62E96D321 /* ActionSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 785C4ED5B56CDA328F6E98C8 /* ActionSettingsView.swift */; };
 		B2EAB1B563FC1A3839A00616 /* ChildProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61FD885CB1BC1340DFAD5DC3 /* ChildProcess.swift */; };
@@ -69,6 +71,7 @@
 		28BD6FE3D7A83DF1D5A660D8 /* ShakeDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeDetectorTests.swift; sourceTree = "<group>"; };
 		2D1D24036971872D4CBA86A4 /* ShelfBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfBackground.swift; sourceTree = "<group>"; };
 		385B9EDC0AFB9F3CD0932637 /* Tote.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tote.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3A304AE06CCACB06A1984123 /* FileWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileWatcher.swift; sourceTree = "<group>"; };
 		3FC5DDC1A889EC292B785219 /* AppKitBridges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppKitBridges.swift; sourceTree = "<group>"; };
 		4B18664C1BBDEB7D87C5966E /* PDFActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFActionTests.swift; sourceTree = "<group>"; };
 		4DB563285A36D1BDB863EB95 /* ShelfPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfPanel.swift; sourceTree = "<group>"; };
@@ -94,6 +97,7 @@
 		A229B9AEAD873BFE45878712 /* ToteAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToteAction.swift; sourceTree = "<group>"; };
 		A28C21830647EF8D235E3907 /* ImageTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageTools.swift; sourceTree = "<group>"; };
 		A4992514BE94DB36A2B7AD32 /* RemoveBackgroundAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoveBackgroundAction.swift; sourceTree = "<group>"; };
+		A8EF0EE3572DE210EB16AA4B /* OrderAndWatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderAndWatchTests.swift; sourceTree = "<group>"; };
 		AE700CE25A15447BE3945AC3 /* DropPayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropPayloadTests.swift; sourceTree = "<group>"; };
 		AEC9D0C1168843F8C610124E /* Inbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Inbox.swift; sourceTree = "<group>"; };
 		B384A6BD0C024EA4740832A1 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
@@ -123,6 +127,7 @@
 			children = (
 				3FC5DDC1A889EC292B785219 /* AppKitBridges.swift */,
 				98D407FB6A1D23FCE828A279 /* DropPayload.swift */,
+				3A304AE06CCACB06A1984123 /* FileWatcher.swift */,
 				AEC9D0C1168843F8C610124E /* Inbox.swift */,
 				9BAC4E8BEEEAAFBB0D99D1CC /* QuickLook.swift */,
 				54C51F9350259ECB929FFE42 /* Shelf.swift */,
@@ -142,6 +147,7 @@
 				E891159FF3CB1A04B318473E /* CompressImageTests.swift */,
 				AE700CE25A15447BE3945AC3 /* DropPayloadTests.swift */,
 				806AC5CAC4F27DB7D191C199 /* InboxTests.swift */,
+				A8EF0EE3572DE210EB16AA4B /* OrderAndWatchTests.swift */,
 				4B18664C1BBDEB7D87C5966E /* PDFActionTests.swift */,
 				7F814D3F8BE828ACD7453D56 /* ScriptAndHistoryTests.swift */,
 				28BD6FE3D7A83DF1D5A660D8 /* ShakeDetectorTests.swift */,
@@ -337,6 +343,7 @@
 				83BD37D2562702029463B060 /* ConvertImageAction.swift in Sources */,
 				4476F6C1D230DE398DBF720B /* DragShakeMonitor.swift in Sources */,
 				496858B7BDF20727EAB5B4E0 /* DropPayload.swift in Sources */,
+				AD79A79D70B7F48528C8DCF8 /* FileWatcher.swift in Sources */,
 				D0BDCA16D733F4BF4B4E18B9 /* ImageTools.swift in Sources */,
 				32CDAAB185F03FD7CCA44781 /* Inbox.swift in Sources */,
 				FB55F2D958C938B9BC8FA227 /* OpenInAppAction.swift in Sources */,
@@ -370,6 +377,7 @@
 				F9AF81764F4E16C715EEC2DE /* CompressImageTests.swift in Sources */,
 				0CB394963D50AB81E2133DAD /* DropPayloadTests.swift in Sources */,
 				2E3BBCA8B766462F864B07A8 /* InboxTests.swift in Sources */,
+				146BF9AE1EE63CFBA4E8277C /* OrderAndWatchTests.swift in Sources */,
 				39501968E9020F68E4B85921 /* PDFActionTests.swift in Sources */,
 				0A733312B5C4E65A28760AA9 /* ScriptAndHistoryTests.swift in Sources */,
 				CF6A362F1183AC0824914385 /* ShakeDetectorTests.swift in Sources */,

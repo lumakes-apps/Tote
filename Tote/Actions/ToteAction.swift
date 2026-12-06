@@ -167,9 +167,51 @@ enum ActionSettingsStore {
 // MARK: - 註冊表
 
 enum ActionRegistry {
-    /// 內建插件加上 Scripts 資料夾裡的腳本（每次讀取，新增腳本不用重開）
-    static var all: [any ToteAction] {
-        builtin + ScriptLibrary.load()
+    /// 內建插件加上 Scripts 資料夾裡的腳本（每次讀取，新增腳本不用重開），依使用者排的順序
+    static var all: [any ToteAction] { all(defaults: .standard) }
+
+    static func all(defaults: UserDefaults) -> [any ToteAction] {
+        sorted(builtin + ScriptLibrary.load(), by: order(defaults: defaults))
+    }
+
+    // MARK: 順序
+
+    /// 使用者在設定裡拖曳排好的順序：插件 id 用換行串起來（字串才能直接給 @AppStorage 用）
+    static let orderKey = "actions.order"
+
+    static func order(defaults: UserDefaults = .standard) -> [String] {
+        (defaults.string(forKey: orderKey) ?? "").split(separator: "\n").map(String.init)
+    }
+
+    static func setOrder(_ ids: [String], defaults: UserDefaults = .standard) {
+        defaults.set(ids.joined(separator: "\n"), forKey: orderKey)
+    }
+
+    /// 排過的照排好的順序；沒排過的（新加的腳本、新版多出的插件）接在後面，維持原本的順序
+    static func sorted(_ actions: [any ToteAction], by order: [String]) -> [any ToteAction] {
+        var rank: [String: Int] = [:]
+        for (index, id) in order.enumerated() where rank[id] == nil { rank[id] = index }
+        return actions.enumerated().sorted { a, b in
+            switch (rank[a.element.id], rank[b.element.id]) {
+            case let (x?, y?): x < y
+            case (.some, nil): true
+            case (nil, .some): false
+            case (nil, nil): a.offset < b.offset
+            }
+        }.map(\.element)
+    }
+
+    /// 在同一組（內建／腳本）裡拖曳移動後，存下所有插件的新順序
+    static func move(in group: [any ToteAction], from source: IndexSet, to destination: Int,
+                     defaults: UserDefaults = .standard) {
+        var moved = group.map(\.id)
+        moved.move(fromOffsets: source, toOffset: destination)
+        let groupIDs = Set(moved)
+        var remaining = all(defaults: defaults).map(\.id).filter { !groupIDs.contains($0) }.makeIterator()
+        var movedIterator = moved.makeIterator()
+        // 這一組的位置不變、組內換成新順序，其他插件原地不動
+        let ids = all(defaults: defaults).map { groupIDs.contains($0.id) ? movedIterator.next()! : remaining.next()! }
+        setOrder(ids, defaults: defaults)
     }
 
     static let builtin: [any ToteAction] = [
@@ -189,7 +231,7 @@ enum ActionRegistry {
 
     /// 對這些檔案全部適用、而且沒被關掉的動作
     static func actions(for urls: [URL], defaults: UserDefaults = .standard) -> [any ToteAction] {
-        all.filter { ActionSettingsStore.isEnabled($0, defaults: defaults) && $0.accepts(urls) && $0.isAvailable }
+        all(defaults: defaults).filter { ActionSettingsStore.isEnabled($0, defaults: defaults) && $0.accepts(urls) && $0.isAvailable }
     }
 }
 

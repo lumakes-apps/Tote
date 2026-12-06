@@ -14,16 +14,22 @@ struct SettingsView: View {
     }
 
     @State private var page: Page? = .general
+    /// 在「動作」頁拖曳排序後，側邊欄的插件也跟著換順序
+    @AppStorage(ActionRegistry.orderKey) private var order = ""
 
     var body: some View {
+        let _ = order
         NavigationSplitView {
             List(selection: $page) {
                 Label("通用", systemImage: "gearshape").tag(Page.general)
                 Label("動作", systemImage: "square.stack.3d.up").tag(Page.actions)
                 Section("插件") {
-                    ForEach(ActionRegistry.all, id: \.id) { action in
+                    let actions = ActionRegistry.all
+                    ForEach(actions, id: \.id) { action in
                         ActionSidebarRow(action: action).tag(Page.action(action.id))
                     }
+                    // 上下拖曳調整順序：動作列和右鍵選單照這個順序排
+                    .onMove { ActionRegistry.move(in: actions, from: $0, to: $1) }
                 }
             }
             .navigationSplitViewColumnWidth(190)

@@ -182,6 +182,8 @@ struct ShelfView: View {
             .scrollIndicators(scrolls ? .automatic : .never)
 
             ActionBar(shelf: shelf, manager: manager)
+                // 檔名只有一行時格子下方本來就留白，動作列往上靠一點
+                .padding(.top, -4)
         }
         .padding(.horizontal, Self.edgeInset)
         .padding(.top, 14)
