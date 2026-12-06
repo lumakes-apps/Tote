@@ -24,7 +24,7 @@ struct ShareAction: ToteAction {
     static let airDrop = ShareAction(
         id: "share.airdrop", name: "AirDrop",
         summary: "用 AirDrop 傳給附近的 iPhone、iPad、Mac。",
-        icon: "airplayaudio", serviceName: NSSharingService.Name.sendViaAirDrop.rawValue)
+        icon: "dot.radiowaves.up.forward", serviceName: NSSharingService.Name.sendViaAirDrop.rawValue)
 
     static let blip = ShareAction(
         id: "share.blip", name: "用 Blip 傳送",
