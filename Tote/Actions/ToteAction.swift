@@ -12,6 +12,8 @@ protocol ToteAction: Sendable {
     /// 穩定的識別碼，也是設定值的前綴，例如 "image.convert"
     var id: String { get }
     var name: String { get }
+    /// 設定頁上的一句話說明
+    var summary: String { get }
     /// SF Symbol 名稱
     var icon: String { get }
     var acceptedTypes: [UTType] { get }
@@ -25,6 +27,7 @@ protocol ToteAction: Sendable {
 }
 
 extension ToteAction {
+    var summary: String { "" }
     var settings: [ActionSetting] { [] }
     func choices(for inputs: [URL]) -> [ActionChoice] { [] }
 
@@ -54,7 +57,8 @@ enum SettingValue: Sendable, Hashable {
 struct ActionSetting: Sendable {
     enum Kind: Sendable {
         case toggle
-        case slider(ClosedRange<Double>, step: Double)
+        /// `percent` 為 true 時，數值以百分比顯示（0.85 → 85%）
+        case slider(ClosedRange<Double>, step: Double, percent: Bool = false)
         case picker([ActionChoice])
     }
 
@@ -87,6 +91,20 @@ enum ActionSettingsStore {
         "action.\(action.id).\(setting.key)"
     }
 
+    static func enabledKey(_ action: any ToteAction) -> String {
+        "action.\(action.id).enabled"
+    }
+
+    /// 插件預設開啟，在設定裡關掉後就不會出現在右鍵選單
+    static func isEnabled(_ action: any ToteAction, defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: enabledKey(action)) as? Bool ?? true
+    }
+
+    /// 清掉這個插件存過的設定值（開關狀態保留）
+    static func reset(_ action: any ToteAction, defaults: UserDefaults = .standard) {
+        action.settings.forEach { defaults.removeObject(forKey: key(action, $0)) }
+    }
+
     static func options(for action: any ToteAction, defaults: UserDefaults = .standard) -> ActionOptions {
         var options = ActionOptions()
         for setting in action.settings {
@@ -109,9 +127,9 @@ enum ActionRegistry {
         ConvertImageAction(),
     ]
 
-    /// 對這些檔案全部適用的動作
-    static func actions(for urls: [URL]) -> [any ToteAction] {
-        all.filter { $0.accepts(urls) }
+    /// 對這些檔案全部適用、而且沒被關掉的動作
+    static func actions(for urls: [URL], defaults: UserDefaults = .standard) -> [any ToteAction] {
+        all.filter { ActionSettingsStore.isEnabled($0, defaults: defaults) && $0.accepts(urls) }
     }
 }
 

@@ -1,0 +1,225 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+// MARK: - 側邊欄的一列
+
+struct ActionSidebarRow: View {
+    let action: any ToteAction
+    @AppStorage private var enabled: Bool
+
+    init(action: any ToteAction) {
+        self.action = action
+        _enabled = AppStorage(wrappedValue: true, ActionSettingsStore.enabledKey(action))
+    }
+
+    var body: some View {
+        Label(action.name, systemImage: action.icon)
+            .opacity(enabled ? 1 : 0.45)
+    }
+}
+
+// MARK: - 動作總覽：所有插件的開關
+
+struct ActionsOverview: View {
+    let open: (String) -> Void
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(ActionRegistry.all, id: \.id) { action in
+                    ActionOverviewRow(action: action, open: { open(action.id) })
+                }
+            } footer: {
+                Text("關掉的動作不會出現在暫存框的右鍵選單。")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .navigationTitle("動作")
+    }
+}
+
+private struct ActionOverviewRow: View {
+    let action: any ToteAction
+    let open: () -> Void
+    @AppStorage private var enabled: Bool
+
+    init(action: any ToteAction, open: @escaping () -> Void) {
+        self.action = action
+        self.open = open
+        _enabled = AppStorage(wrappedValue: true, ActionSettingsStore.enabledKey(action))
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ActionIcon(action: action)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(action.name)
+                Text("適用：\(action.typeDescription)").font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if !action.settings.isEmpty {
+                Button("設定…", action: open).buttonStyle(.link)
+            }
+            Toggle("", isOn: $enabled).labelsHidden().toggleStyle(.switch)
+        }
+    }
+}
+
+// MARK: - 單一插件的設定頁（依插件宣告的設定項目自動產生）
+
+struct ActionSettingsPage: View {
+    let action: any ToteAction
+    @AppStorage private var enabled: Bool
+    /// 恢復預設值後強制重建設定列，讓畫面讀回預設值
+    @State private var generation = 0
+
+    init(action: any ToteAction) {
+        self.action = action
+        _enabled = AppStorage(wrappedValue: true, ActionSettingsStore.enabledKey(action))
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                HStack(spacing: 12) {
+                    ActionIcon(action: action, size: 36)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(action.name).font(.title3.weight(.semibold))
+                        if !action.summary.isEmpty {
+                            Text(action.summary).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+                Toggle("啟用", isOn: $enabled)
+                LabeledContent("適用檔案", value: action.typeDescription)
+            }
+
+            Section("設定") {
+                if action.settings.isEmpty {
+                    Text("這個動作沒有可以調整的設定。").foregroundStyle(.secondary)
+                } else {
+                    ForEach(action.settings, id: \.key) { setting in
+                        SettingRow(key: ActionSettingsStore.key(action, setting), setting: setting)
+                    }
+                    .id(generation)
+                }
+            }
+            .disabled(!enabled)
+
+            if !action.settings.isEmpty {
+                Section {
+                    Button("恢復預設值") {
+                        ActionSettingsStore.reset(action)
+                        generation += 1
+                    }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .navigationTitle(action.name)
+    }
+}
+
+/// 依設定的種類畫出對應的控制項，值直接存在 UserDefaults
+private struct SettingRow: View {
+    let key: String
+    let setting: ActionSetting
+
+    var body: some View {
+        switch (setting.kind, setting.defaultValue) {
+        case (.toggle, .bool(let value)):
+            BoolRow(title: setting.title, storage: AppStorage(wrappedValue: value, key))
+        case (.slider(let range, let step, let percent), .number(let value)):
+            SliderRow(title: setting.title, range: range, step: step, percent: percent,
+                      storage: AppStorage(wrappedValue: value, key))
+        case (.picker(let options), .string(let value)):
+            PickerRow(title: setting.title, options: options, storage: AppStorage(wrappedValue: value, key))
+        default:
+            // 宣告的種類和預設值型別對不上，是插件寫錯了
+            Text("「\(setting.title)」設定格式錯誤").foregroundStyle(.red)
+        }
+    }
+}
+
+private struct BoolRow: View {
+    let title: String
+    @AppStorage var value: Bool
+
+    init(title: String, storage: AppStorage<Bool>) {
+        self.title = title
+        _value = storage
+    }
+
+    var body: some View {
+        Toggle(title, isOn: $value)
+    }
+}
+
+private struct SliderRow: View {
+    let title: String
+    let range: ClosedRange<Double>
+    let step: Double
+    let percent: Bool
+    @AppStorage var value: Double
+
+    init(title: String, range: ClosedRange<Double>, step: Double, percent: Bool, storage: AppStorage<Double>) {
+        self.title = title
+        self.range = range
+        self.step = step
+        self.percent = percent
+        _value = storage
+    }
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack {
+                Slider(value: $value, in: range, step: step)
+                    .frame(width: 180)
+                Text(percent ? value.formatted(.percent.precision(.fractionLength(0)))
+                             : value.formatted(.number.precision(.fractionLength(0...2))))
+                    .monospacedDigit()
+                    .frame(width: 44, alignment: .trailing)
+            }
+        }
+    }
+}
+
+private struct PickerRow: View {
+    let title: String
+    let options: [ActionChoice]
+    @AppStorage var value: String
+
+    init(title: String, options: [ActionChoice], storage: AppStorage<String>) {
+        self.title = title
+        self.options = options
+        _value = storage
+    }
+
+    var body: some View {
+        Picker(title, selection: $value) {
+            ForEach(options) { Text($0.title).tag($0.id) }
+        }
+    }
+}
+
+private struct ActionIcon: View {
+    let action: any ToteAction
+    var size: CGFloat = 26
+
+    var body: some View {
+        Image(systemName: action.icon)
+            .font(.system(size: size * 0.5, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(.tint, in: .rect(cornerRadius: size * 0.25))
+    }
+}
+
+extension ToteAction {
+    /// 「適用檔案」的說明，例如「影像」「PDF 文件」
+    var typeDescription: String {
+        acceptedTypes.map { $0.localizedDescription ?? $0.identifier }.joined(separator: "、")
+    }
+}

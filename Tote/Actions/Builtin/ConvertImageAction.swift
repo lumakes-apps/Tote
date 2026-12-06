@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 struct ConvertImageAction: ToteAction {
     let id = "image.convert"
     let name = "轉換格式"
+    let summary = "把圖片轉成其他格式，產生新檔案，原檔不動。"
     let icon = "arrow.triangle.2.circlepath"
     let acceptedTypes: [UTType] = [.image]
 
@@ -30,7 +31,7 @@ struct ConvertImageAction: ToteAction {
 
     var settings: [ActionSetting] {
         [ActionSetting(key: "quality", title: "壓縮品質（JPEG、HEIC、AVIF）",
-                       kind: .slider(0.5...1, step: 0.05), defaultValue: .number(0.85))]
+                       kind: .slider(0.5...1, step: 0.05, percent: true), defaultValue: .number(0.85))]
     }
 
     func choices(for inputs: [URL]) -> [ActionChoice] {

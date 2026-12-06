@@ -1,28 +1,118 @@
 import ServiceManagement
 import SwiftUI
+import UniformTypeIdentifiers
 
-/// 設定視窗（選單列 → 設定…，或 ⌘,）
+/// 設定視窗（選單列 → 設定…，或重新打開 App）。
+/// 左邊是頁面列表：通用、動作總覽，以及每個插件各自的設定頁。
 struct SettingsView: View {
+    let cleanInbox: () -> Int
+
+    enum Page: Hashable {
+        case general
+        case actions
+        case action(String)
+    }
+
+    @State private var page: Page? = .general
+
+    var body: some View {
+        NavigationSplitView {
+            List(selection: $page) {
+                Label("通用", systemImage: "gearshape").tag(Page.general)
+                Label("動作", systemImage: "square.stack.3d.up").tag(Page.actions)
+                Section("插件") {
+                    ForEach(ActionRegistry.all, id: \.id) { action in
+                        ActionSidebarRow(action: action).tag(Page.action(action.id))
+                    }
+                }
+            }
+            .navigationSplitViewColumnWidth(190)
+            .toolbar(removing: .sidebarToggle)
+        } detail: {
+            switch page {
+            case .general, nil:
+                GeneralSettings(cleanInbox: cleanInbox)
+            case .actions:
+                ActionsOverview(open: { page = .action($0) })
+            case .action(let id):
+                if let action = ActionRegistry.all.first(where: { $0.id == id }) {
+                    ActionSettingsPage(action: action).id(id)
+                }
+            }
+        }
+        .frame(width: 700, height: 480)
+    }
+}
+
+// MARK: - 通用
+
+private struct GeneralSettings: View {
+    let cleanInbox: () -> Int
+
+    @AppStorage(Preferences.shakeEnabled) private var shakeEnabled = true
+    @AppStorage(Preferences.shakeSensitivity) private var sensitivity = ShakeSensitivity.standard.rawValue
+    @AppStorage(Preferences.inboxRetentionDays) private var retentionDays = 7
+    @State private var inboxSize: Int64 = 0
+    @State private var cleanResult: String?
+
     var body: some View {
         Form {
             Section {
                 LaunchAtLoginToggle()
             }
+
             Section {
-                LabeledContent("暫存檔案位置") {
-                    Button("在 Finder 中顯示") {
-                        try? FileManager.default.createDirectory(at: Inbox.root, withIntermediateDirectories: true)
-                        NSWorkspace.shared.activateFileViewerSelecting([Inbox.root])
+                Toggle("拖曳時左右搖晃，叫出暫存框", isOn: $shakeEnabled)
+                Picker("靈敏度", selection: $sensitivity) {
+                    ForEach(ShakeSensitivity.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .disabled(!shakeEnabled)
+            } header: {
+                Text("搖晃叫出暫存框")
+            } footer: {
+                Text(shakeEnabled
+                     ? (ShakeSensitivity(rawValue: sensitivity) ?? .standard).detail
+                     : "關掉後只能從選單列的「新增暫存框」打開。")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Picker("自動清理", selection: $retentionDays) {
+                    ForEach(Preferences.retentionChoices, id: \.days) { Text($0.title).tag($0.days) }
+                }
+                LabeledContent("目前佔用") {
+                    HStack {
+                        Text(inboxSize.formatted(.byteCount(style: .file)))
+                            .foregroundStyle(.secondary)
+                        Button("立即清理") {
+                            let removed = cleanInbox()
+                            cleanResult = removed == 0 ? "沒有需要清理的檔案" : "已清理 \(removed) 批檔案"
+                            refreshSize()
+                        }
+                        .disabled(retentionDays == 0)
+                        Button("在 Finder 中顯示") {
+                            try? FileManager.default.createDirectory(at: Inbox.root, withIntermediateDirectories: true)
+                            NSWorkspace.shared.activateFileViewerSelecting([Inbox.root])
+                        }
                     }
                 }
+            } header: {
+                Text("暫存檔案")
             } footer: {
-                Text("從瀏覽器拖進來的圖片、網址會存在這裡。")
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("從瀏覽器拖進來的圖片、網址，以及插件產生的檔案都存在這裡。超過保留天數、而且已經不在暫存框裡的會被刪掉；從 Finder 拖進來的原檔不受影響。")
+                    if let cleanResult { Text(cleanResult) }
+                }
+                .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 420)
-        .fixedSize(horizontal: false, vertical: true)
+        .navigationTitle("通用")
+        .onAppear(perform: refreshSize)
+    }
+
+    private func refreshSize() {
+        inboxSize = Inbox.size()
     }
 }
 

@@ -23,7 +23,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let shelves = ShelfManager()
     private var monitor: DragShakeMonitor?
 
+    private var cleanupTimer: Timer?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Preferences.registerDefaults()
+        cleanInbox()
+        // 長時間開著也要定期清：每小時一次
+        let timer = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { _ = self?.cleanInbox() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        cleanupTimer = timer
+
         let monitor = DragShakeMonitor { [weak self] point in
             self?.shelves.newShelf(at: point)
         }
@@ -38,6 +49,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
+    /// 依設定的保留天數清 Inbox，還在暫存框裡的檔案不刪
+    @discardableResult
+    func cleanInbox() -> Int {
+        let days = UserDefaults.standard.integer(forKey: Preferences.inboxRetentionDays)
+        let inUse = shelves.controllers.flatMap { $0.shelf.items.map(\.url) }
+        return Inbox.cleanUp(olderThan: days, keeping: inUse)
+    }
+
     // MARK: 設定視窗
 
     /// 自己管理設定視窗，不用 SwiftUI 的 Settings 場景：
@@ -46,9 +65,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func showSettings() {
         if settingsWindow == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
+            let root = SettingsView(cleanInbox: { [weak self] in self?.cleanInbox() ?? 0 })
+            let window = NSWindow(contentViewController: NSHostingController(rootView: root))
             window.title = "Tote 設定"
-            window.styleMask = [.titled, .closable]
+            window.styleMask = [.titled, .closable, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
             window.isReleasedWhenClosed = false
             window.center()
             settingsWindow = window

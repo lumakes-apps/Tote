@@ -32,7 +32,10 @@ final class DragShakeMonitor {
     }
 
     private func mouseDown() {
+        // 設定裡關掉搖晃就完全不取樣
+        guard UserDefaults.standard.bool(forKey: Preferences.shakeEnabled) else { return }
         detector.reset()
+        ShakeSensitivity.current.configure(&detector)
         isDroppableDrag = false
         changeCountAtMouseDown = dragPasteboard.changeCount
         timer?.invalidate()

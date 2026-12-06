@@ -19,6 +19,38 @@ enum Inbox {
         String(UUID().uuidString.prefix(8)).lowercased()
     }
 
+    /// 刪掉建立超過 `days` 天的收檔資料夾，但還在暫存框裡的檔案所在的資料夾不刪。
+    /// 回傳刪掉的資料夾數量。
+    @discardableResult
+    static func cleanUp(olderThan days: Int, keeping inUse: [URL], root: URL = root, now: Date = .now) -> Int {
+        guard days > 0,
+              let folders = try? FileManager.default.contentsOfDirectory(
+                  at: root, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles])
+        else { return 0 }
+        let cutoff = now.addingTimeInterval(-Double(days) * 86_400)
+        let usedPaths = inUse.map { $0.standardizedFileURL.path }
+        var removed = 0
+        for folder in folders {
+            guard let created = try? folder.resourceValues(forKeys: [.creationDateKey]).creationDate,
+                  created < cutoff else { continue }
+            let prefix = folder.standardizedFileURL.path + "/"
+            guard !usedPaths.contains(where: { $0.hasPrefix(prefix) }) else { continue }
+            if (try? FileManager.default.removeItem(at: folder)) != nil { removed += 1 }
+        }
+        return removed
+    }
+
+    /// Inbox 目前佔用的空間（位元組）
+    static func size(root: URL = root) -> Int64 {
+        guard let enumerator = FileManager.default.enumerator(
+            at: root, includingPropertiesForKeys: [.totalFileAllocatedSizeKey]) else { return 0 }
+        var total: Int64 = 0
+        for case let url as URL in enumerator {
+            total += Int64((try? url.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize) ?? 0)
+        }
+        return total
+    }
+
     /// 剪貼簿裡的圖片資料存成 PNG
     static func saveImage(_ data: Data, type: NSPasteboard.PasteboardType) throws -> URL {
         let png: Data

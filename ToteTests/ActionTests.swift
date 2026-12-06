@@ -64,3 +64,16 @@ struct ActionTests {
         #expect(ActionSettingsStore.options(for: action, defaults: defaults).number("quality") == 0.6)
     }
 }
+
+struct ActionRegistryTests {
+    @Test("關掉的插件不會出現在選單")
+    func disabledActionIsHidden() {
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let png = URL(fileURLWithPath: "/System/Library/Desktop Pictures/.thumbnails/x.png")
+        let action = ConvertImageAction()
+        defaults.set(false, forKey: ActionSettingsStore.enabledKey(action))
+        #expect(!ActionRegistry.actions(for: [png], defaults: defaults).contains { $0.id == action.id })
+        defaults.set(true, forKey: ActionSettingsStore.enabledKey(action))
+        #expect(ActionRegistry.actions(for: [png], defaults: defaults).contains { $0.id == action.id })
+    }
+}
