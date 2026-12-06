@@ -6,7 +6,11 @@ enum ActionMenu {
     static func make(for urls: [URL], run: @escaping (any ToteAction, ActionChoice?) -> Void) -> NSMenu? {
         guard !urls.isEmpty else { return nil }
         let menu = NSMenu()
+        var previousGroup: ActionGroup?
         for action in ActionRegistry.actions(for: urls) {
+            // 處理類和傳送類之間加分隔線
+            if let previousGroup, previousGroup != action.group { menu.addItem(.separator()) }
+            previousGroup = action.group
             let item = ClosureMenuItem(title: action.name) { run(action, nil) }
             item.image = NSImage(systemSymbolName: action.icon, accessibilityDescription: nil)
             let choices = action.choices(for: urls)

@@ -77,3 +77,22 @@ struct ActionRegistryTests {
         #expect(ActionRegistry.actions(for: [png], defaults: defaults).contains { $0.id == action.id })
     }
 }
+
+struct ShareActionTests {
+    private let plist = URL(fileURLWithPath: "/System/Library/CoreServices/SystemVersion.plist")
+
+    @Test("AirDrop 是通用動作：任何檔案都適用")
+    func airDropAcceptsAnyFile() {
+        #expect(ShareAction.airDrop.accepts([plist]))
+        #expect(ShareAction.airDrop.isAvailable)
+        let ids = ActionRegistry.actions(for: [plist], defaults: UserDefaults(suiteName: UUID().uuidString)!).map(\.id)
+        #expect(ids.contains("share.airdrop"))
+    }
+
+    @Test("設定頁的狀態說明：AirDrop 不需要，第三方 App 會說明找到了沒")
+    func statusMessages() {
+        #expect(ShareAction.airDrop.statusMessage == nil)
+        #expect(ShareAction.blip.statusMessage != nil)
+        #expect(ShareAction.localSend.statusMessage != nil)
+    }
+}

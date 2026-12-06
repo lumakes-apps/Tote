@@ -360,7 +360,9 @@ private struct ActionBar: View {
     var body: some View {
         let ids = shelf.targetIDs
         let urls = shelf.items.filter { ids.contains($0.id) }.map(\.url)
-        let actions = ActionRegistry.actions(for: urls)
+        let all = ActionRegistry.actions(for: urls)
+        let actions = all.filter { $0.group == .process }
+        let shares = all.filter { $0.group == .share }
         HStack(spacing: 6) {
             Text(shelf.selection.isEmpty ? "全部 \(urls.count) 個" : "已選 \(urls.count) 個")
                 .font(.caption)
@@ -392,6 +394,23 @@ private struct ActionBar: View {
                     }
                 }
                 .help(action.name)
+            }
+            if !shares.isEmpty {
+                // 傳送類收在同一個分享按鈕裡，動作列才不會太擠
+                Menu {
+                    ForEach(shares, id: \.id) { action in
+                        Button { manager.run(action, choice: nil, on: ids, in: shelf) } label: {
+                            Label(action.name, systemImage: action.icon)
+                        }
+                    }
+                } label: {
+                    ActionBarIcon(symbol: "square.and.arrow.up")
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("傳送")
             }
         }
         .padding(.top, 2)
