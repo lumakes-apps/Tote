@@ -34,6 +34,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lumakes.tote
         PRODUCT_NAME: Tote
+        # Icon Composer 格式的圖示（Tote/AppIcon.icon），可用 Xcode 內附的 Icon Composer 打開微調
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "6.0"
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic
