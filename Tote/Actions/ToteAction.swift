@@ -231,7 +231,12 @@ enum ActionRegistry {
 
     /// 對這些檔案全部適用、而且沒被關掉的動作
     static func actions(for urls: [URL], defaults: UserDefaults = .standard) -> [any ToteAction] {
-        all(defaults: defaults).filter { ActionSettingsStore.isEnabled($0, defaults: defaults) && $0.accepts(urls) && $0.isAvailable }
+        candidates(for: urls, defaults: defaults).filter(\.isAvailable)
+    }
+
+    /// 沒被關掉、檔案也適用的動作，包含缺工具暫時不能用的（動作列上會變淡）
+    static func candidates(for urls: [URL], defaults: UserDefaults = .standard) -> [any ToteAction] {
+        all(defaults: defaults).filter { ActionSettingsStore.isEnabled($0, defaults: defaults) && $0.accepts(urls) }
     }
 }
 

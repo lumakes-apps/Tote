@@ -152,7 +152,12 @@ final class ShelfManager {
                 .filter { $0.accepts(urls) && $0.isAvailable }
             guard !actions.isEmpty else {
                 NSSound.beep()
-                shelf.show(notice: "這個動作不適用這些檔案")
+                // 拖到缺工具的圖塊上：說是缺了什麼
+                let unavailable = tile.actionIDs
+                    .compactMap { id in ActionRegistry.all.first { $0.id == id } }
+                    .first { $0.accepts(urls) }
+                shelf.show(notice: unavailable.map { "\($0.shortName)：\(ExternalTools.unavailableReason(for: $0))" }
+                    ?? "這個動作不適用這些檔案")
                 return
             }
             if actions.count == 1, actions[0].choices(for: urls).isEmpty {
@@ -168,6 +173,17 @@ final class ShelfManager {
     }
 
     // MARK: 動作
+
+    /// 打開設定視窗（由 AppDelegate 接上）
+    @ObservationIgnored var showSettings: () -> Void = {}
+
+    /// 打開設定的「外部工具」頁
+    func showTools() {
+        SettingsRouter.shared.page = .tools
+        logger.notice("show tools settings")
+        // 從選單項目叫的話，等選單收完再開視窗，不然觸發「設定…」會被吃掉
+        DispatchQueue.main.async { [showSettings] in showSettings() }
+    }
 
     func actionMenu(for itemIDs: Set<UUID>, in shelf: Shelf) -> NSMenu? {
         let urls = shelf.items.filter { itemIDs.contains($0.id) }.map(\.url)

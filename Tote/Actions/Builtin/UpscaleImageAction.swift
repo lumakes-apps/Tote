@@ -24,7 +24,7 @@ struct UpscaleImageAction: ToteAction {
     static let bundleID = "org.upscayl.Upscayl"
 
     static func locate() -> Installation? {
-        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return nil }
+        guard let app = ExternalTools.appURL(bundleID: bundleID) else { return nil }
         let resources = app.appending(path: "Contents/Resources")
         let binary = resources.appending(path: "bin/upscayl-bin")
         let models = resources.appending(path: "models")

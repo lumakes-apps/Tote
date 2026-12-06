@@ -10,19 +10,23 @@ struct SettingsView: View {
     enum Page: Hashable {
         case general
         case actions
+        case tools
         case action(String)
     }
 
-    @State private var page: Page? = .general
+    /// 目前的頁面放在 SettingsRouter，暫存框那邊才能直接打開某一頁
+    @Bindable private var router = SettingsRouter.shared
     /// 在「動作」頁拖曳排序後，側邊欄的插件也跟著換順序
     @AppStorage(ActionRegistry.orderKey) private var order = ""
 
     var body: some View {
         let _ = order
         NavigationSplitView {
-            List(selection: $page) {
+            List(selection: $router.page) {
                 Label("通用", systemImage: "gearshape").tag(Page.general)
                 Label("動作", systemImage: "square.stack.3d.up").tag(Page.actions)
+                Label("外部工具", systemImage: "wrench.and.screwdriver").tag(Page.tools)
+                    .badge(ExternalTools.all.filter { !$0.isInstalled }.count)
                 Section("插件") {
                     let actions = ActionRegistry.all
                     ForEach(actions, id: \.id) { action in
@@ -36,11 +40,13 @@ struct SettingsView: View {
             // 設定視窗不需要收起側邊欄；留著按鈕會多佔一整列工具列
             .toolbar(removing: .sidebarToggle)
         } detail: {
-            switch page {
+            switch router.page {
             case .general, nil:
                 GeneralSettings(cleanInbox: cleanInbox)
             case .actions:
-                ActionsOverview(open: { page = .action($0) })
+                ActionsOverview(open: { router.page = .action($0) })
+            case .tools:
+                ToolsSettings()
             case .action(let id):
                 if let action = ActionRegistry.all.first(where: { $0.id == id }) {
                     ActionSettingsPage(action: action).id(id)
@@ -49,6 +55,13 @@ struct SettingsView: View {
         }
         .frame(width: 700, height: 480)
     }
+}
+
+/// 設定視窗目前顯示哪一頁。暫存框上點了不能用的圖塊，會直接切到「外部工具」
+@MainActor @Observable
+final class SettingsRouter {
+    static let shared = SettingsRouter()
+    var page: SettingsView.Page? = .general
 }
 
 // MARK: - 通用

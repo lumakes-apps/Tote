@@ -27,7 +27,7 @@ struct OpenInAppAction: ToteAction {
         nativeTypes: [.png, .jpeg, .gif], convertibleTypes: [.image])
 
     private var appURL: URL? {
-        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+        ExternalTools.appURL(bundleID: bundleID)
     }
 
     var isAvailable: Bool { appURL != nil }

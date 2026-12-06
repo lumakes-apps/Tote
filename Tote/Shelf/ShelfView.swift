@@ -406,8 +406,11 @@ private struct ActionBar: View {
     var body: some View {
         let ids = shelf.targetIDs
         let urls = shelf.items.filter { ids.contains($0.id) }.map(\.url)
-        let all = ActionRegistry.actions(for: urls)
-        let actions = all.filter { $0.group == .process }
+        let all = ActionRegistry.candidates(for: urls)
+        // 缺工具的動作還是列出來但變淡，排在能用的後面（放不下時先收進「更多」）
+        let available = Set(all.filter(\.isAvailable).map(\.id))
+        let process = all.filter { $0.group == .process }
+        let actions = process.filter { available.contains($0.id) } + process.filter { !available.contains($0.id) }
         let shares = all.filter { $0.group == .share }
         let room = Self.slots - (shares.isEmpty ? 0 : 1)
         let visible = actions.count <= room ? actions : Array(actions.prefix(room - 1))
@@ -422,15 +425,27 @@ private struct ActionBar: View {
             } else {
                 HStack(spacing: 6) {
                     ForEach(visible, id: \.id) { action in
-                        ActionTileButton(action: action, urls: urls, isDropTarget: shelf.dropTile == action.id) { choice in
-                            manager.run(action, choice: choice, on: ids, in: shelf)
+                        Group {
+                            if available.contains(action.id) {
+                                ActionTileButton(action: action, urls: urls, isDropTarget: shelf.dropTile == action.id) { choice in
+                                    manager.run(action, choice: choice, on: ids, in: shelf)
+                                }
+                            } else {
+                                Button { manager.showTools() } label: {
+                                    ActionTile(symbol: action.icon, title: action.shortName,
+                                               isDropTarget: shelf.dropTile == action.id, isDimmed: true)
+                                }
+                                .buttonStyle(.plain)
+                                .help("\(action.name)：\(ExternalTools.unavailableReason(for: action))。點一下看怎麼安裝")
+                            }
                         }
                         .tileDropTarget(action.id, actions: [action.id], in: shelf)
                     }
                     if !overflow.isEmpty {
                         Menu {
                             ForEach(overflow, id: \.id) { action in
-                                ActionMenuEntry(action: action, urls: urls) { choice in
+                                ActionMenuEntry(action: action, urls: urls, isAvailable: available.contains(action.id),
+                                                showTools: manager.showTools) { choice in
                                     manager.run(action, choice: choice, on: ids, in: shelf)
                                 }
                             }
@@ -444,7 +459,8 @@ private struct ActionBar: View {
                     if !shares.isEmpty {
                         Menu {
                             ForEach(shares, id: \.id) { action in
-                                ActionMenuEntry(action: action, urls: urls) { choice in
+                                ActionMenuEntry(action: action, urls: urls, isAvailable: available.contains(action.id),
+                                                showTools: manager.showTools) { choice in
                                     manager.run(action, choice: choice, on: ids, in: shelf)
                                 }
                             }
@@ -498,11 +514,18 @@ private struct ActionTileButton: View {
 private struct ActionMenuEntry: View {
     let action: any ToteAction
     let urls: [URL]
+    var isAvailable = true
+    var showTools: () -> Void = {}
     let run: (ActionChoice?) -> Void
 
     var body: some View {
         let choices = action.choices(for: urls)
-        if choices.isEmpty {
+        if !isAvailable {
+            // 缺工具：點了打開設定的「外部工具」
+            Button(action: showTools) {
+                Label("\(action.name)（\(ExternalTools.unavailableReason(for: action))）", systemImage: action.icon)
+            }
+        } else if choices.isEmpty {
             Button { run(nil) } label: { Label(action.name, systemImage: action.icon) }
         } else {
             Menu {
@@ -522,6 +545,8 @@ private struct ActionTile: View {
     let title: String
     /// 檔案正被拖到這個圖塊上
     var isDropTarget = false
+    /// 缺工具暫時不能用
+    var isDimmed = false
     @State private var hovering = false
 
     var body: some View {
@@ -534,6 +559,7 @@ private struct ActionTile: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
         }
+        .opacity(isDimmed && !isDropTarget ? 0.4 : 1)
         .frame(maxWidth: .infinity)
         .frame(height: 46)
         .foregroundStyle(isDropTarget ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
