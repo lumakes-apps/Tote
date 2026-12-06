@@ -178,6 +178,7 @@ enum ActionRegistry {
         UpscaleImageAction(),
         RemoveBackgroundAction(),
         RecognizeTextAction(),
+        OpenInAppAction.shottr,
         MergePDFAction(),
         PDFToImagesAction(),
         // 通用：任何檔案都能用的傳送
@@ -206,8 +207,9 @@ enum ActionError: LocalizedError {
 
 extension URL {
     /// 檔案的 UTType：先問檔案系統，讀不到再看副檔名
+    /// 捷徑（符號連結）看的是指向的那個檔案，不然會被當成「連結」而不是圖片
     var contentType: UTType? {
-        (try? resourceValues(forKeys: [.contentTypeKey]).contentType)
+        (try? resolvingSymlinksInPath().resourceValues(forKeys: [.contentTypeKey]).contentType)
             ?? UTType(filenameExtension: pathExtension)
     }
 }

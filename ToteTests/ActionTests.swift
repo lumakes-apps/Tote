@@ -105,3 +105,26 @@ struct LocalizationTests {
         #expect(ShareAction.airDrop.typeDescription == "任何檔案")
     }
 }
+
+struct OpenInAppTests {
+    private let folder = FileManager.default.temporaryDirectory.appending(path: "tote-open-\(UUID().uuidString)")
+
+    @Test("Shottr：PNG 開原檔，HEIC 先轉 PNG 副本；非圖片不適用")
+    func shottrPreparesFiles() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let png = folder.appending(path: "shot.png")
+        try Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")!.write(to: png)
+        let heic = URL(fileURLWithPath: "/Library/User Pictures/Animals/Owl.heic")
+
+        let action = OpenInAppAction.shottr
+        #expect(action.accepts([png, heic]))
+        #expect(!action.accepts([URL(fileURLWithPath: "/System/Library/CoreServices/SystemVersion.plist")]))
+
+        let prepared = try action.prepare([png, heic])
+        defer { prepared.converted.forEach { try? FileManager.default.removeItem(at: $0.deletingLastPathComponent()) } }
+        #expect(prepared.toOpen.first == png)
+        #expect(prepared.converted.map(\.lastPathComponent) == ["Owl.png"])
+        #expect(prepared.toOpen.last == prepared.converted.first)
+    }
+}

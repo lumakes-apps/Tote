@@ -45,6 +45,7 @@
 		EE14EF5117D849ADDFAC2312 /* ToteAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A229B9AEAD873BFE45878712 /* ToteAction.swift */; };
 		F0E8B939297D5EEAC59E3DD2 /* TileDropTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27F56F153FDF926118646D6F /* TileDropTests.swift */; };
 		F9AF81764F4E16C715EEC2DE /* CompressImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E891159FF3CB1A04B318473E /* CompressImageTests.swift */; };
+		FB55F2D958C938B9BC8FA227 /* OpenInAppAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0CFEDB7B4229063B58841C7 /* OpenInAppAction.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -85,6 +86,7 @@
 		9649476FF37B4D2F9A5CF2CB /* ShareActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareActions.swift; sourceTree = "<group>"; };
 		98D407FB6A1D23FCE828A279 /* DropPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropPayload.swift; sourceTree = "<group>"; };
 		9BAC4E8BEEEAAFBB0D99D1CC /* QuickLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLook.swift; sourceTree = "<group>"; };
+		A0CFEDB7B4229063B58841C7 /* OpenInAppAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenInAppAction.swift; sourceTree = "<group>"; };
 		A229B9AEAD873BFE45878712 /* ToteAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToteAction.swift; sourceTree = "<group>"; };
 		A28C21830647EF8D235E3907 /* ImageTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageTools.swift; sourceTree = "<group>"; };
 		A4992514BE94DB36A2B7AD32 /* RemoveBackgroundAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoveBackgroundAction.swift; sourceTree = "<group>"; };
@@ -158,6 +160,7 @@
 			isa = PBXGroup;
 			children = (
 				8B1E7A398C4B4479F5B6DD3C /* ConvertImageAction.swift */,
+				A0CFEDB7B4229063B58841C7 /* OpenInAppAction.swift */,
 				F5D1428AF27696616D9A2605 /* PDFActions.swift */,
 				66479A7628C523137244BC48 /* RecognizeTextAction.swift */,
 				A4992514BE94DB36A2B7AD32 /* RemoveBackgroundAction.swift */,
@@ -318,6 +321,7 @@
 				496858B7BDF20727EAB5B4E0 /* DropPayload.swift in Sources */,
 				D0BDCA16D733F4BF4B4E18B9 /* ImageTools.swift in Sources */,
 				32CDAAB185F03FD7CCA44781 /* Inbox.swift in Sources */,
+				FB55F2D958C938B9BC8FA227 /* OpenInAppAction.swift in Sources */,
 				C23DAADF2C1212D0CBB43908 /* PDFActions.swift in Sources */,
 				B380E689F273EB6768609507 /* Preferences.swift in Sources */,
 				AF41EF492EAC60726A46A63C /* QuickLook.swift in Sources */,
