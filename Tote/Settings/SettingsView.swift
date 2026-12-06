@@ -23,10 +23,10 @@ struct SettingsView: View {
         let _ = order
         NavigationSplitView {
             List(selection: $router.page) {
-                Label("通用", systemImage: "gearshape").tag(Page.general)
-                Label("動作", systemImage: "square.stack.3d.up").tag(Page.actions)
+                SidebarLabel("通用", systemImage: "gearshape").tag(Page.general)
+                SidebarLabel("動作", systemImage: "square.stack.3d.up").tag(Page.actions)
                 // 頁面標記（tag）要放在最外層，放在 badge 裡面會點不到
-                Label("外部工具", systemImage: "wrench.and.screwdriver")
+                SidebarLabel("外部工具", systemImage: "wrench.and.screwdriver")
                     .badge(ExternalTools.all.filter { !$0.isInstalled }.count)
                     .tag(Page.tools)
                 Section("插件") {
@@ -56,6 +56,27 @@ struct SettingsView: View {
             }
         }
         .frame(width: 700, height: 480)
+    }
+}
+
+/// 側邊欄的一列。每個圖示的寬度不一樣（Shottr 的筆很寬、AirDrop 很窄），
+/// 把圖示放進同樣寬度的欄位置中，才會排成一直線；仍然用系統的 Label，保留側邊欄的圖示顏色和大小
+struct SidebarLabel: View {
+    let title: String
+    let systemImage: String
+
+    init(_ title: String, systemImage: String) {
+        self.title = title
+        self.systemImage = systemImage
+    }
+
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(systemName: systemImage)
+                .frame(width: 24, alignment: .center)
+        }
     }
 }
 

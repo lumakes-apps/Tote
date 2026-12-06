@@ -13,7 +13,7 @@ struct ActionSidebarRow: View {
     }
 
     var body: some View {
-        Label(action.name, systemImage: action.icon)
+        SidebarLabel(action.name, systemImage: action.icon)
             .opacity(enabled ? 1 : 0.45)
     }
 }
