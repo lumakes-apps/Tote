@@ -26,19 +26,12 @@ enum ShakeSensitivity: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// 選項名稱直接寫出要搖幾下，選的時候就能比較，不用另外看說明
     var title: String {
         switch self {
-        case .sensitive: "靈敏"
-        case .standard: "標準"
-        case .relaxed: "不易觸發"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .sensitive: "小幅度搖兩下就出現"
-        case .standard: "左右搖三下"
-        case .relaxed: "要大幅度搖四下，適合常拖曳檔案、不想誤觸"
+        case .sensitive: "靈敏（小幅搖 2 下）"
+        case .standard: "標準（搖 3 下）"
+        case .relaxed: "不易觸發（大幅搖 4 下）"
         }
     }
 

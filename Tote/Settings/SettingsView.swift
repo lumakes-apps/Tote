@@ -71,10 +71,10 @@ private struct GeneralSettings: View {
             } header: {
                 Text("搖晃叫出暫存框")
             } footer: {
-                Text(shakeEnabled
-                     ? (ShakeSensitivity(rawValue: sensitivity) ?? .standard).detail
-                     : "關掉後只能從選單列的「新增暫存框」打開。")
-                    .foregroundStyle(.secondary)
+                if !shakeEnabled {
+                    Text("關掉後只能從選單列的「新增暫存框」打開。")
+                        .foregroundStyle(.secondary)
+                }
             }
 
             Section {
