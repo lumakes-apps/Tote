@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0CB394963D50AB81E2133DAD /* DropPayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE700CE25A15447BE3945AC3 /* DropPayloadTests.swift */; };
+		2B4AA48F10F022E13D4F08AB /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B0171DB015717FD8BE9832 /* StatusItemController.swift */; };
 		2E3BBCA8B766462F864B07A8 /* InboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 806AC5CAC4F27DB7D191C199 /* InboxTests.swift */; };
 		32CDAAB185F03FD7CCA44781 /* Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC9D0C1168843F8C610124E /* Inbox.swift */; };
 		39501968E9020F68E4B85921 /* PDFActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B18664C1BBDEB7D87C5966E /* PDFActionTests.swift */; };
@@ -64,6 +65,7 @@
 		785C4ED5B56CDA328F6E98C8 /* ActionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionSettingsView.swift; sourceTree = "<group>"; };
 		806AC5CAC4F27DB7D191C199 /* InboxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxTests.swift; sourceTree = "<group>"; };
 		818A0D61EF1FC88A3524F768 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		83B0171DB015717FD8BE9832 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
 		8B1E7A398C4B4479F5B6DD3C /* ConvertImageAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertImageAction.swift; sourceTree = "<group>"; };
 		94CDAE4A4C6B7DD74CFD610A /* VisionActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionActionTests.swift; sourceTree = "<group>"; };
 		9649476FF37B4D2F9A5CF2CB /* ShareActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareActions.swift; sourceTree = "<group>"; };
@@ -139,6 +141,7 @@
 		825F230BD97877F8474734FF /* App */ = {
 			isa = PBXGroup;
 			children = (
+				83B0171DB015717FD8BE9832 /* StatusItemController.swift */,
 				D05382FB106EA9D19B42321C /* ToteApp.swift */,
 			);
 			path = App;
@@ -292,6 +295,7 @@
 				5248170D3403A67351EB508D /* ShelfManager.swift in Sources */,
 				EC8A24DBFA8D6DC44BD1CCF4 /* ShelfPanel.swift in Sources */,
 				7AF4428F1AF74B5C9BB30B38 /* ShelfView.swift in Sources */,
+				2B4AA48F10F022E13D4F08AB /* StatusItemController.swift in Sources */,
 				EE14EF5117D849ADDFAC2312 /* ToteAction.swift in Sources */,
 				E9852B6B3330687F16E29DD8 /* ToteApp.swift in Sources */,
 				78571F5BB1ABDE02F916163E /* UpscaleImageAction.swift in Sources */,

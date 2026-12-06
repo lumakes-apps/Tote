@@ -5,16 +5,8 @@ struct ToteApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("Tote", systemImage: "handbag") {
-            Button("新增暫存框") { appDelegate.shelves.newShelf(at: NSEvent.mouseLocation) }
-            Button("全部關閉") { appDelegate.shelves.closeAll() }
-            Divider()
-            Button("設定…") { appDelegate.showSettings() }
-                .keyboardShortcut(",")
-            Divider()
-            Button("結束 Tote") { NSApp.terminate(nil) }
-                .keyboardShortcut("q")
-        }
+        // 選單列圖示由 AppDelegate 用 NSStatusItem 建立；SwiftUI 這邊只需要一個空場景
+        Settings { EmptyView() }
     }
 }
 
@@ -24,9 +16,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var monitor: DragShakeMonitor?
 
     private var cleanupTimer: Timer?
+    private var statusItem: StatusItemController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Preferences.registerDefaults()
+        let statusItem = StatusItemController(shelves: shelves) { [weak self] in self?.showSettings() }
+        self.statusItem = statusItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { statusItem.logPlacement() }
         cleanInbox()
         // 長時間開著也要定期清：每小時一次
         let timer = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in
