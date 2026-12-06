@@ -25,8 +25,10 @@ struct SettingsView: View {
             List(selection: $router.page) {
                 Label("通用", systemImage: "gearshape").tag(Page.general)
                 Label("動作", systemImage: "square.stack.3d.up").tag(Page.actions)
-                Label("外部工具", systemImage: "wrench.and.screwdriver").tag(Page.tools)
+                // 頁面標記（tag）要放在最外層，放在 badge 裡面會點不到
+                Label("外部工具", systemImage: "wrench.and.screwdriver")
                     .badge(ExternalTools.all.filter { !$0.isInstalled }.count)
+                    .tag(Page.tools)
                 Section("插件") {
                     let actions = ActionRegistry.all
                     ForEach(actions, id: \.id) { action in
