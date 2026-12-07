@@ -33,8 +33,10 @@ targets:
         CFBundleLocalizations: [zh-Hant]
         # 只住在選單列，不顯示 Dock 圖示
         LSUIElement: true
-        # 自動更新（Sparkle）：appcast 由 scripts/release.sh 產生，公鑰對應的私鑰存在發布者的鑰匙圈
-        SUFeedURL: https://raw.githubusercontent.com/lumakes-apps/Tote/main/appcast.xml
+        # 自動更新（Sparkle）：appcast 由 scripts/release.sh 產生，公鑰對應的私鑰存在發布者的鑰匙圈。
+        # 網址用自己的網域：lumakes.com 再轉到 repo 裡的 appcast.xml（個人網站的
+        # functions/apps/tote/appcast.xml.js）。appcast 以後搬家只要改轉址，不用為了換網址發新版 App
+        SUFeedURL: https://lumakes.com/apps/tote/appcast.xml
         SUPublicEDKey: w2pMxCAVwm6Vb1GopzdL14MMZN0kb10FJ0tZG7+c4DY=
         # 預設就每天檢查，不另外跳出「要不要自動檢查」的詢問（設定的「通用」頁可以關掉）
         SUEnableAutomaticChecks: true

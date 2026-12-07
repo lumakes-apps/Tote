@@ -277,7 +277,7 @@ xcodebuild test -project Tote.xcodeproj -scheme Tote -destination 'platform=macO
 
 ## 發布新版本
 
-Tote 用 [Sparkle](https://sparkle-project.org) 自動更新：App 每天讀一次 repo 根目錄的 [`appcast.xml`](appcast.xml)，有新版就從 GitHub Releases 下載 DMG。appcast 和 DMG 都用 EdDSA 私鑰簽章，App 只接受公鑰（`project.yml` 的 `SUPublicEDKey`）驗證得過的更新。
+Tote 用 [Sparkle](https://sparkle-project.org) 自動更新：App 每天讀一次 `https://lumakes.com/apps/tote/appcast.xml`（轉到 repo 根目錄的 [`appcast.xml`](appcast.xml)），有新版就從 GitHub Releases 下載 DMG。appcast 和 DMG 都用 EdDSA 私鑰簽章，App 只接受公鑰（`project.yml` 的 `SUPublicEDKey`）驗證得過的更新。
 
 1. 改 `project.yml` 的 `CFBundleShortVersionString`，在 `docs/release-notes/<版本>.md` 寫更新說明，commit
 2. `./scripts/release.sh`：建置通用版、打包 `dist/Tote-<版本>.dmg`、產生簽好章的 `appcast.xml`

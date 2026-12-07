@@ -277,7 +277,7 @@ xcodebuild test -project Tote.xcodeproj -scheme Tote -destination 'platform=macO
 
 ## Publishing a release
 
-Tote updates itself with [Sparkle](https://sparkle-project.org): once a day the app reads [`appcast.xml`](appcast.xml) at the repo root and, if there's a newer version, downloads the DMG from GitHub Releases. The appcast and DMG are signed with an EdDSA private key, and the app only accepts updates that verify against the public key (`SUPublicEDKey` in `project.yml`).
+Tote updates itself with [Sparkle](https://sparkle-project.org): once a day the app reads `https://lumakes.com/apps/tote/appcast.xml` (which redirects to [`appcast.xml`](appcast.xml) at the repo root) and, if there's a newer version, downloads the DMG from GitHub Releases. The appcast and DMG are signed with an EdDSA private key, and the app only accepts updates that verify against the public key (`SUPublicEDKey` in `project.yml`).
 
 1. Bump `CFBundleShortVersionString` in `project.yml`, write release notes in `docs/release-notes/<version>.md`, and commit
 2. `./scripts/release.sh`: builds a universal app, packages `dist/Tote-<version>.dmg`, and generates a signed `appcast.xml`
