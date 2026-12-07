@@ -217,7 +217,8 @@ private struct ItemCell: View {
                         onBegin: { manager.dragBegan(from: shelf, itemIDs: dragIDs) },
                         onEnd: { manager.dragEnded(operation: $0) },
                         onClick: {
-                            shelf.select(item.id, extending: NSEvent.modifierFlags.contains(.command))
+                            let flags = NSEvent.modifierFlags
+                            shelf.select(item.id, extending: flags.contains(.command), range: flags.contains(.shift))
                         },
                         // 和 Finder 一樣：在已選取的項目上按右鍵，處理整個選取範圍
                         menu: {

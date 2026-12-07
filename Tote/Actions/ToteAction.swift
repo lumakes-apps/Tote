@@ -231,6 +231,8 @@ enum ActionRegistry {
         MergePDFAction(),
         PDFToImagesAction(),
         BentoPDFAction(),
+        // 通用：任何檔案都能用
+        ZipAction(),
         // 通用：任何檔案都能用的傳送
         SendFilesAction(),
     ]

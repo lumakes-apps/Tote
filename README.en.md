@@ -64,7 +64,7 @@ Tote gives your files a bag to sit in until you need them, and lets you tidy the
 | **Drag files out of the shelf** | Into Finder, a browser upload field, a chat app — anywhere that accepts files |
 | **Drag between shelves** | Moves files from one shelf to another |
 | **Drag the name tag on top** | Moves the whole shelf |
-| **Click / ⌘-click** | Selects files; actions apply to the selection (or to everything when nothing is selected) |
+| **Click / ⌘-click / Shift-click** | Selects, adds to, or selects a range of files; actions apply to the selection (or to everything when nothing is selected). Dragging a selected file drags the whole selection |
 | **Space** | Quick Look, just like Finder. Arrow keys to switch, Space again to close |
 | **Drop files onto an action tile** | Adds them to the shelf and runs that action immediately |
 | **Menu bar → Recently Closed (最近關閉)** | Reopens a shelf you just closed, even after restarting the app |
@@ -91,6 +91,7 @@ An expanded shelf shows a row of action tiles (icon + name) at the bottom, listi
 | 📄 **Merge into PDF (合併成 PDF)** | Combines PDFs and images into one PDF in shelf order, one image per page | Built into macOS |
 | 🖼️ **PDF to Images (PDF 轉圖片)** | Saves every page of a PDF as an image | Built into macOS |
 | 🌐 **BentoPDF** | Opens a [BentoPDF](https://www.bentopdf.com/zh-TW) tool page (merge, compress, split, edit…) in your browser and selects the files so you can drag them all in at once | Web browser |
+| 🗜️ **Compress to ZIP (壓縮成 ZIP)** | Packs the selected files and folders into one ZIP, without macOS-only extras like `__MACOSX`, so it unpacks cleanly on Windows | Built into macOS |
 | 🔍 **Upscale Image (放大圖片)** | Upscales images with AI models; you can choose the model | [Upscayl](https://upscayl.org) |
 | ✏️ **Edit Image (編輯圖片)** | Opens images in an editor you have installed; formats the editor can't open are converted to a PNG copy first | Any image editor |
 | 📤 **Send Files (傳送檔案)** | AirDrop, Blip, LocalSend, the macOS share menu, or upload to the cloud | Depends on the method |

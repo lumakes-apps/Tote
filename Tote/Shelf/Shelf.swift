@@ -56,13 +56,23 @@ final class Shelf: Identifiable {
         return (selected.isEmpty ? items : selected).map(\.url)
     }
 
-    /// 點一下選取；按住 ⌘ 是加選或取消
-    func select(_ id: UUID, extending: Bool) {
+    /// Shift 範圍選取的起點：最後一次單點或 ⌘ 點的項目
+    @ObservationIgnored private var selectionAnchor: UUID?
+
+    /// 點一下選取；按住 ⌘ 是加選或取消；按住 Shift 是選取從上次點的項目到這一個之間的範圍
+    func select(_ id: UUID, extending: Bool, range: Bool = false) {
+        if range, let anchor = selectionAnchor,
+           let from = items.firstIndex(where: { $0.id == anchor }),
+           let to = items.firstIndex(where: { $0.id == id }) {
+            selection = Set(items[min(from, to)...max(from, to)].map(\.id))
+            return
+        }
         if extending {
             if selection.contains(id) { selection.remove(id) } else { selection.insert(id) }
         } else {
             selection = [id]
         }
+        selectionAnchor = id
     }
 
     init(number: Int) {
