@@ -63,6 +63,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let settings = ClosureMenuItem(title: "設定…", handler: openSettings)
         settings.keyEquivalent = ","
         menu.addItem(settings)
+        let update = ClosureMenuItem(title: "檢查更新…") { Updater.shared.checkForUpdates() }
+        if !Updater.shared.canCheckForUpdates { update.target = nil; update.action = nil; update.isEnabled = false }
+        menu.addItem(update)
         menu.addItem(.separator())
         let quit = ClosureMenuItem(title: "結束 Tote") { NSApp.terminate(nil) }
         quit.keyEquivalent = "q"

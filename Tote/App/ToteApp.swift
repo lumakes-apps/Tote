@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Preferences.registerDefaults()
+        _ = Updater.shared
         shelves.showSettings = { [weak self] in self?.showSettings() }
         let statusItem = StatusItemController(shelves: shelves) { [weak self] in self?.showSettings() }
         self.statusItem = statusItem

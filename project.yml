@@ -6,18 +6,26 @@ options:
     macOS: "26.0"
   createIntermediateGroups: true
 
+packages:
+  # 自動更新。appcast 與簽章流程見 scripts/release.sh
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.10.0"
+
 targets:
   Tote:
     type: application
     platform: macOS
     sources:
       - Tote
+    dependencies:
+      - package: Sparkle
     info:
       path: Tote/Info.plist
       properties:
         CFBundleDisplayName: Tote
         CFBundleShortVersionString: "1.0.0"
-        CFBundleVersion: "1"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSApplicationCategoryType: public.app-category.productivity
         LSMinimumSystemVersion: "26.0"
         # 宣告 App 是繁體中文：系統給的字串（檔案類型名稱、標準按鈕…）才會是中文
@@ -25,15 +33,26 @@ targets:
         CFBundleLocalizations: [zh-Hant]
         # 只住在選單列，不顯示 Dock 圖示
         LSUIElement: true
+        # 自動更新（Sparkle）：appcast 由 scripts/release.sh 產生，公鑰對應的私鑰存在發布者的鑰匙圈
+        SUFeedURL: https://raw.githubusercontent.com/lumakes-apps/Tote/main/appcast.xml
+        SUPublicEDKey: w2pMxCAVwm6Vb1GopzdL14MMZN0kb10FJ0tZG7+c4DY=
+        # 預設就每天檢查，不另外跳出「要不要自動檢查」的詢問（設定的「通用」頁可以關掉）
+        SUEnableAutomaticChecks: true
     entitlements:
       path: Tote/Tote.entitlements
       properties:
         # 自用、不上架：不開沙盒，全域偵測拖曳與讀寫任意位置的檔案比較單純
         com.apple.security.app-sandbox: false
+        # 目前是 ad-hoc 簽章（沒有 Team ID），開了 Hardened Runtime 的 App 會拒絕載入內嵌的 Sparkle.framework。
+        # 有 Developer ID 之後 App 和框架用同一個 Team ID 簽，就可以拿掉這行
+        com.apple.security.cs.disable-library-validation: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lumakes.tote
         PRODUCT_NAME: Tote
+        # 組建編號（CFBundleVersion）：Sparkle 靠它判斷新舊，每次發布都要變大。
+        # release.sh、install.sh 會用 commit 數覆蓋；這裡只是沒指定時的預設值
+        CURRENT_PROJECT_VERSION: "1"
         # Icon Composer 格式的圖示（Tote/AppIcon.icon），可用 Xcode 內附的 Icon Composer 打開微調
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # 主色調：粉色系（Tote/Assets.xcassets/AccentColor）。系統強調色設為「多彩」時，開關、選取列等系統元件也用它

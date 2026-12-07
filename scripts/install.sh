@@ -8,8 +8,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 xcodegen generate --quiet
+# 組建編號用 commit 數，和 release.sh 一致：Sparkle 才不會把自己裝的版本當成比較舊、一直提示更新
 xcodebuild -project Tote.xcodeproj -scheme Tote -configuration Release \
-  -destination 'platform=macOS' -derivedDataPath build build -quiet
+  -destination 'platform=macOS' -derivedDataPath build \
+  CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" build -quiet
 
 pkill -x Tote 2>/dev/null && sleep 1 || true
 ditto build/Build/Products/Release/Tote.app /Applications/Tote.app

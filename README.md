@@ -35,6 +35,7 @@ Tote 是一個住在 macOS 選單列的小工具。拖曳檔案的時候左右�
 - [自訂腳本](#自訂腳本)
 - [設定](#設定)
 - [安裝與建置](#安裝與建置)
+- [發布新版本](#發布新版本)
 - [專案結構](#專案結構)
 - [授權與致謝](#授權與致謝)
 
@@ -231,6 +232,7 @@ done
   - 暫存框背景：標準（淡灰霧面）或霧面（字最清楚）
   - 搖晃：可以整個關掉，靈敏度分三段，靈敏（小幅搖 2 下）、標準（搖 3 下）、不易觸發（大幅搖 4 下）
   - 自動清理：從瀏覽器、剪貼簿收進來的暫存檔要保留幾天（也可以永不清理）；還在框裡或「最近關閉」裡用到的檔案不會被刪
+  - 更新：目前版本、檢查更新、自動檢查更新（預設每天一次，有新版會在背景下載，結束 Tote 時安裝）。選單列也有「檢查更新…」
 - **動作**：開關、拖曳排序；每個動作在側邊欄也有自己的設定頁
 - **外部工具**：檢查第三方工具有沒有裝好，附上安裝指令
 - **雲端上傳**：管理 R2／S3 設定
@@ -273,6 +275,18 @@ TEST_RUNNER_TOTE_S3_KEY=ak TEST_RUNNER_TOTE_S3_SECRET=secret \
 xcodebuild test -project Tote.xcodeproj -scheme Tote -destination 'platform=macOS'
 ```
 
+## 發布新版本
+
+Tote 用 [Sparkle](https://sparkle-project.org) 自動更新：App 每天讀一次 repo 根目錄的 [`appcast.xml`](appcast.xml)，有新版就從 GitHub Releases 下載 DMG。appcast 和 DMG 都用 EdDSA 私鑰簽章，App 只接受公鑰（`project.yml` 的 `SUPublicEDKey`）驗證得過的更新。
+
+1. 改 `project.yml` 的 `CFBundleShortVersionString`，在 `docs/release-notes/<版本>.md` 寫更新說明，commit
+2. `./scripts/release.sh`：建置通用版、打包 `dist/Tote-<版本>.dmg`、產生簽好章的 `appcast.xml`
+3. `./scripts/publish.sh`：建立標籤、上傳到 GitHub Releases（預設是 Pre-release，加 `--latest` 是正式版），最後才推送 `appcast.xml`
+
+組建編號（`CFBundleVersion`）會自動用 commit 數，每次發布都會變大。
+
+> **私鑰只存在發布者的鑰匙圈裡**，弄丟就沒辦法再發更新給已安裝的使用者。請用 Sparkle 的 `generate_keys -x 備份檔` 匯出並妥善保存；換電腦時用 `generate_keys -f 備份檔` 匯入。工具在 `build/SourcePackages/artifacts/sparkle/Sparkle/bin/`（建置過一次就會出現）。
+
 ## 專案結構
 
 ```
@@ -285,8 +299,10 @@ Tote/
 ├── Cloud/      S3 簽章、上傳、雲端設定
 └── Settings/   設定視窗各頁
 ToteTests/      單元測試與雲端整合測試
-scripts/        安裝腳本
+scripts/        安裝（install.sh）、打包（release.sh）、發布（publish.sh）
 docs/images/    README 用的圖示、截圖、示範動畫
+docs/release-notes/  每一版的更新說明（GitHub Release 與 App 內更新視窗共用）
+appcast.xml     Sparkle 的更新資訊，由 release.sh 產生
 ```
 
 ## 授權與致謝
@@ -295,4 +311,5 @@ Tote 以 [GNU General Public License v3.0](LICENSE) 授權釋出：你可以自�
 
 - 第三方 App 圖示版權屬於各自的開發者
 - 介面圖示使用 [Phosphor Icons](https://phosphoricons.com)，授權條款見 [`Licenses/Phosphor-LICENSE.txt`](Licenses/Phosphor-LICENSE.txt)
+- 自動更新使用 [Sparkle](https://sparkle-project.org)（MIT 授權）
 - 壓縮的做法參考了 Google 的 [Squoosh](https://squoosh.app)

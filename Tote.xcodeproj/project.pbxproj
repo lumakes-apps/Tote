@@ -29,6 +29,7 @@
 		4EFDFB2005B66A63B1DA56F8 /* ShelfHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F38454AA19FDA6CF1E30D82 /* ShelfHistory.swift */; };
 		5122B2380C969186AAD97132 /* ShakeSummonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 092FFE3FC4B3703D8228AA12 /* ShakeSummonTests.swift */; };
 		5248170D3403A67351EB508D /* ShelfManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 253D1772EDA3984BB09BEB51 /* ShelfManager.swift */; };
+		5518DB51F062563FB90529F8 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 279BEC2285F2C29AE7FF1F6F /* Sparkle */; };
 		5C1022E41710829B0F41CDFF /* S3Client.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB96B7882B2A0276C689825 /* S3Client.swift */; };
 		5E454C7E6D8A2FE69B5304A2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FD140EA17ED9F411182677EC /* Assets.xcassets */; };
 		62588A384116519451D9E188 /* RemoveBackgroundAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4992514BE94DB36A2B7AD32 /* RemoveBackgroundAction.swift */; };
@@ -42,6 +43,7 @@
 		94EE97BFA75C9FCD0D8E4F33 /* AppKitBridges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC5DDC1A889EC292B785219 /* AppKitBridges.swift */; };
 		9E8D8440F86CC78FBD87BD9C /* UpscaleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE5432D48664C04B5C34D26 /* UpscaleTests.swift */; };
 		A4E06A744780CB3DF0604931 /* IconTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16B2D5D11B72A2DC8F48026 /* IconTests.swift */; };
+		A67BDF41650558310F2F115A /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 266E71B08B62643099AEEDC2 /* Updater.swift */; };
 		A9D2F6FF43003F4A336DFC7D /* ExternalToolsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA9BD8D29AD001F3BA65EEE /* ExternalToolsTests.swift */; };
 		AB06E6A27E87A9B0BA3E9E61 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 428128C343BCBDEAF9F0F28F /* Brand.swift */; };
 		ABA10BC433DA36586D40C955 /* EditImageAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3675C3AB74D811B1958D952B /* EditImageAction.swift */; };
@@ -88,6 +90,7 @@
 		1AB96B7882B2A0276C689825 /* S3Client.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3Client.swift; sourceTree = "<group>"; };
 		2257DDD7DC2CF4C149D0ADB5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		253D1772EDA3984BB09BEB51 /* ShelfManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfManager.swift; sourceTree = "<group>"; };
+		266E71B08B62643099AEEDC2 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		27F56F153FDF926118646D6F /* TileDropTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileDropTests.swift; sourceTree = "<group>"; };
 		28BD6FE3D7A83DF1D5A660D8 /* ShakeDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeDetectorTests.swift; sourceTree = "<group>"; };
 		28F34566889CB7DE3ABCAED8 /* CloudProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudProfile.swift; sourceTree = "<group>"; };
@@ -143,6 +146,17 @@
 		F5D1428AF27696616D9A2605 /* PDFActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFActions.swift; sourceTree = "<group>"; };
 		FD140EA17ED9F411182677EC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CD737118E2CF68B384AD8036 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5518DB51F062563FB90529F8 /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		125934DE0649BEB35B38415A /* Compress */ = {
@@ -227,6 +241,7 @@
 				83B0171DB015717FD8BE9832 /* StatusItemController.swift */,
 				D05382FB106EA9D19B42321C /* ToteApp.swift */,
 				EEF6E3684C711A3C377A7819 /* ToteIcon.swift */,
+				266E71B08B62643099AEEDC2 /* Updater.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -311,6 +326,7 @@
 			buildPhases = (
 				9B334BF22478412C4DBDD4E4 /* Sources */,
 				43897E35FC16BEF7003FECFF /* Resources */,
+				CD737118E2CF68B384AD8036 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -318,6 +334,7 @@
 			);
 			name = Tote;
 			packageProductDependencies = (
+				279BEC2285F2C29AE7FF1F6F /* Sparkle */,
 			);
 			productName = Tote;
 			productReference = 385B9EDC0AFB9F3CD0932637 /* Tote.app */;
@@ -364,6 +381,9 @@
 			);
 			mainGroup = FA36F92D4D328FDE4443F096;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				FAE6E31B6ADAC6BC18E52547 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2FF52181A752042C0548F3CC /* Products */;
 			projectDirPath = "";
@@ -431,6 +451,7 @@
 				EE14EF5117D849ADDFAC2312 /* ToteAction.swift in Sources */,
 				E9852B6B3330687F16E29DD8 /* ToteApp.swift in Sources */,
 				048B1F493228C6D1456DD92C /* ToteIcon.swift in Sources */,
+				A67BDF41650558310F2F115A /* Updater.swift in Sources */,
 				78571F5BB1ABDE02F916163E /* UpscaleImageAction.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -497,6 +518,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Tote/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -656,6 +678,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Tote/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -700,6 +723,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		FAE6E31B6ADAC6BC18E52547 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.10.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		279BEC2285F2C29AE7FF1F6F /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FAE6E31B6ADAC6BC18E52547 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 27FA45AA38E4920895A64209 /* Project object */;
 }

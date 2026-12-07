@@ -161,6 +161,8 @@ private struct GeneralSettings: View {
                 }
                 .foregroundStyle(.secondary)
             }
+
+            UpdateSection()
         }
         .formStyle(.grouped)
         .navigationTitle("通用")
@@ -169,6 +171,33 @@ private struct GeneralSettings: View {
 
     private func refreshSize() {
         inboxSize = Inbox.size()
+    }
+}
+
+/// 版本與自動更新
+private struct UpdateSection: View {
+    @ObservedObject private var updater = Updater.shared
+    @State private var automatic = Updater.shared.automaticallyChecksForUpdates
+
+    var body: some View {
+        Section {
+            LabeledContent("目前版本") {
+                HStack {
+                    Text(Updater.versionText).foregroundStyle(.secondary)
+                    Button("檢查更新…") { updater.checkForUpdates() }
+                        .disabled(!updater.canCheckForUpdates)
+                }
+            }
+            Toggle("自動檢查更新", isOn: $automatic)
+                .onChange(of: automatic) { _, value in updater.automaticallyChecksForUpdates = value }
+        } header: {
+            Text("更新")
+        } footer: {
+            if let last = updater.lastCheck {
+                Text("上次檢查：\(last.formatted(.relative(presentation: .named)))")
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 }
 
