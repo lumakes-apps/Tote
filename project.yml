@@ -16,7 +16,7 @@ targets:
       path: Tote/Info.plist
       properties:
         CFBundleDisplayName: Tote
-        CFBundleShortVersionString: "0.1.0"
+        CFBundleShortVersionString: "1.0.0"
         CFBundleVersion: "1"
         LSApplicationCategoryType: public.app-category.productivity
         LSMinimumSystemVersion: "26.0"
