@@ -1,4 +1,8 @@
 <p align="center">
+  <strong>繁體中文</strong> ・ <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <img src="docs/images/icon.png" width="128" alt="Tote 圖示">
 </p>
 
@@ -15,7 +19,9 @@
 
 Tote 是一個住在 macOS 選單列的小工具。拖曳檔案的時候左右搖幾下滑鼠，游標下方就會出現一個「暫存框」，先把檔案丟進去，切換視窗、找好目的地之後再拖出來。框裡的檔案也可以直接處理：壓縮、轉格式、去背、辨識文字、合併 PDF、用 AirDrop 傳出去，或上傳到雲端拿連結。
 
-> 目前是自用專案，沒有上架 App Store，也沒有開沙盒。介面是繁體中文。
+> Tote 是開源軟體，採用 [GPL-3.0](LICENSE) 授權。介面目前只有繁體中文。
+>
+> 因為要偵測全域拖曳、讀寫任意位置的檔案、呼叫外部工具，Tote 沒有使用 App 沙盒，所以不會上架 Mac App Store，會透過 GitHub Releases 發布。
 
 ---
 
@@ -30,6 +36,7 @@ Tote 是一個住在 macOS 選單列的小工具。拖曳檔案的時候左右�
 - [設定](#設定)
 - [安裝與建置](#安裝與建置)
 - [專案結構](#專案結構)
+- [授權與致謝](#授權與致謝)
 
 ---
 
@@ -138,7 +145,7 @@ brew install --cask upscayl blip localsend
 
 ## 上傳到雲端（R2／S3）
 
-在設定的「雲端」頁新增一組或多組儲存空間，每一組都會變成「傳送」裡的「上傳到〇〇」。
+在設定的「雲端上傳」頁新增一組或多組儲存空間，每一組都會變成「傳送」裡的「上傳到〇〇」。
 
 **支援的服務**
 - Cloudflare R2
@@ -230,6 +237,8 @@ done
 
 ## 安裝與建置
 
+正式版會放在 [GitHub Releases](https://github.com/lumakes-apps/Tote/releases)。在那之前，請照下面的步驟從原始碼建置。
+
 **需求**
 - macOS 26 以上
 - Xcode（Swift 6）
@@ -281,6 +290,8 @@ docs/images/    README 用的圖示、截圖、示範動畫
 ```
 
 ## 授權與致謝
+
+Tote 以 [GNU General Public License v3.0](LICENSE) 授權釋出：你可以自由使用、修改和散布，但散布修改後的版本時，也必須以 GPL-3.0 公開原始碼。
 
 - 第三方 App 圖示版權屬於各自的開發者
 - 介面圖示使用 [Phosphor Icons](https://phosphoricons.com)，授權條款見 [`Licenses/Phosphor-LICENSE.txt`](Licenses/Phosphor-LICENSE.txt)
