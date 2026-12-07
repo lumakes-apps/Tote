@@ -88,9 +88,20 @@ struct ScriptAction: ToteAction {
             let rest = line[range.upperBound...]
             let parts = rest.split(separator: " ", maxSplits: 1)
             guard let key = parts.first else { continue }
-            result[String(key)] = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : ""
+            result[String(key)] = parts.count > 1 ? withoutTrailingComment(parts[1]) : ""
         }
         return result
+    }
+
+    /// 去掉行尾註解：值開頭就是 #，或 # 前面有空白，從那裡之後都不算
+    private static func withoutTrailingComment(_ value: Substring) -> String {
+        var end = value.endIndex
+        var previous: Character = " "
+        for index in value.indices {
+            if value[index] == "#", previous.isWhitespace { end = index; break }
+            previous = value[index]
+        }
+        return value[..<end].trimmingCharacters(in: .whitespaces)
     }
 
     static func types(from text: String?) -> [UTType] {

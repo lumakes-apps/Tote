@@ -35,6 +35,24 @@ struct ScriptActionTests {
         #expect(ScriptLibrary.load(from: folder).map(\.name) == ["上傳圖片"])
     }
 
+    @Test("標頭後面的行尾註解不算進值裡")
+    func ignoresTrailingComments() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = try write("up.sh", """
+        #!/bin/zsh
+        # @tote.name    上傳圖片    # 顯示在動作列
+        # @tote.icon    icloud.and.arrow.up	# SF Symbol 名稱
+        # @tote.types   public.image, pdf          # UTType 或副檔名
+        # @tote.share                              # 歸到「傳送」那一組
+        echo hi
+        """)
+        let action = ScriptAction(script: url)
+        #expect(action.name == "上傳圖片")
+        #expect(action.icon == "icloud.and.arrow.up")
+        #expect(action.acceptedTypes == [.image, .pdf])
+        #expect(action.group == .share)
+    }
+
     @Test("沒寫描述就用檔名、任何檔案都適用")
     func defaults() throws {
         defer { try? FileManager.default.removeItem(at: folder) }
