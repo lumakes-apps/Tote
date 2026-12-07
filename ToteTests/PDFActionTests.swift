@@ -71,3 +71,22 @@ struct PDFActionTests {
         #expect(image.pixelsHigh == 600)
     }
 }
+
+struct BentoPDFTests {
+    private let a = URL(filePath: "/tmp/a.pdf"), b = URL(filePath: "/tmp/b.pdf")
+
+    @Test("只吃 PDF；合併要兩個以上的 PDF 才列出")
+    func toolsDependOnInputs() {
+        let action = BentoPDFAction()
+        #expect(action.accepts([a]))
+        #expect(!action.accepts([URL(filePath: "/tmp/c.png")]))
+        #expect(!BentoPDFAction.tools(for: [a]).contains { $0.id == "merge-pdf" })
+        #expect(BentoPDFAction.tools(for: [a, b]).first?.id == "merge-pdf")
+    }
+
+    @Test("工具網址固定用 zh-TW")
+    func urls() {
+        #expect(BentoPDFAction.url(for: "compress-pdf").absoluteString == "https://www.bentopdf.com/zh-TW/compress-pdf")
+        #expect(BentoPDFAction.url(for: BentoPDFAction.home).absoluteString == "https://www.bentopdf.com/zh-TW")
+    }
+}

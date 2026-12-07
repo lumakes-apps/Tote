@@ -90,6 +90,7 @@ An expanded shelf shows a row of action tiles (icon + name) at the bottom, listi
 | 🔤 **Recognize Text (辨識文字)** | OCR — copies the text in an image to the clipboard or saves it as a text file. Runs entirely on-device | Built into macOS |
 | 📄 **Merge into PDF (合併成 PDF)** | Combines PDFs and images into one PDF in shelf order, one image per page | Built into macOS |
 | 🖼️ **PDF to Images (PDF 轉圖片)** | Saves every page of a PDF as an image | Built into macOS |
+| 🌐 **BentoPDF** | Opens a [BentoPDF](https://www.bentopdf.com/zh-TW) tool page (merge, compress, split, edit…) in your browser and selects the files so you can drag them all in at once | Web browser |
 | 🔍 **Upscale Image (放大圖片)** | Upscales images with AI models; you can choose the model | [Upscayl](https://upscayl.org) |
 | ✏️ **Edit Image (編輯圖片)** | Opens images in an editor you have installed; formats the editor can't open are converted to a PNG copy first | Any image editor |
 | 📤 **Send Files (傳送檔案)** | AirDrop, Blip, LocalSend, the macOS share menu, or upload to the cloud | Depends on the method |

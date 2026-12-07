@@ -210,9 +210,11 @@ private struct ItemCell: View {
                     in: .rect(cornerRadius: 8, style: .continuous)
                 )
                 .overlay {
+                    // 和 Finder 一樣：從已選取的項目拖，帶走整個選取範圍（依框裡的順序）
+                    let dragIDs = isSelected ? shelf.selection : [item.id]
                     DragSource(
-                        urls: [item.url],
-                        onBegin: { manager.dragBegan(from: shelf, itemIDs: [item.id]) },
+                        urls: shelf.items.filter { dragIDs.contains($0.id) }.map(\.url),
+                        onBegin: { manager.dragBegan(from: shelf, itemIDs: dragIDs) },
                         onEnd: { manager.dragEnded(operation: $0) },
                         onClick: {
                             shelf.select(item.id, extending: NSEvent.modifierFlags.contains(.command))

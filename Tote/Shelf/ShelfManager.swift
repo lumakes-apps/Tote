@@ -236,6 +236,7 @@ final class ShelfManager {
                     work.cancel()
                 }
                 insert(outputs, after: itemIDs, in: shelf)
+                if action.selectsInputsAfterRun { shelf.selection = itemIDs }
             } catch is CancellationError {
                 // 使用者取消，不用提示
             } catch {

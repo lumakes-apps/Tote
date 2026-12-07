@@ -22,6 +22,8 @@ protocol ToteAction: Sendable {
     var settings: [ActionSetting] { get }
     /// 處理檔案的動作，還是把檔案送出去的動作（動作列上會收在同一個分享按鈕裡）
     var group: ActionGroup { get }
+    /// 執行完把這次處理的檔案設成選取（例如打開網頁後，方便一次拖進去）
+    var selectsInputsAfterRun: Bool { get }
 
     /// 需要外部工具的插件，找不到工具時回傳 false，就不會出現在選單
     var isAvailable: Bool { get }
@@ -62,6 +64,7 @@ extension ToteAction {
     var isAvailable: Bool { true }
     var statusMessage: String? { nil }
     var group: ActionGroup { .process }
+    var selectsInputsAfterRun: Bool { false }
     func choices(for inputs: [URL]) -> [ActionChoice] { [] }
 
     func accepts(_ urls: [URL]) -> Bool {
@@ -227,6 +230,7 @@ enum ActionRegistry {
         EditImageAction(),
         MergePDFAction(),
         PDFToImagesAction(),
+        BentoPDFAction(),
         // 通用：任何檔案都能用的傳送
         SendFilesAction(),
     ]
